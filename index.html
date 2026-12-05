@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#45423b">
+  <title>DFAM — Percussion Workshop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Crect width=%2728%27 height=%2728%27 rx=%275%27 fill=%27%232b2722%27/%3E%3Cpath d=%27M3 15h5l3-8 5 14 3-8h6%27 stroke=%27%23ffac7d%27 stroke-width=%271.7%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="assets/hardware.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1 class="sr-only">DFAM Percussion Workshop</h1>
+    <div class="case">
+      <div class="cheek" aria-hidden="true"></div>
+      <section class="instrument" aria-label="DFAM synthesizer">
+        <i class="panel-screw top-left" aria-hidden="true"></i>
+        <i class="panel-screw top-mid" aria-hidden="true"></i>
+        <i class="panel-screw top-right" aria-hidden="true"></i>
+        <div class="console-top">
+          <section class="patch-module" aria-labelledby="patch-module-title">
+            <h2 id="patch-module-title">Starting patch</h2>
+            <div class="patch-lcd" aria-live="polite" aria-atomic="true">
+              <span id="patch-name">Warehouse Pulse</span>
+              <span id="patch-detail">124 BPM · LOADED</span>
+            </div>
+            <div class="patch-keys">
+              <button id="patch-prev" type="button" aria-label="Previous patch">Prev</button>
+              <button id="patch-next" type="button" aria-label="Next patch">Next</button>
+              <button id="reset" type="button">Reset</button>
+            </div>
+          </section>
+          <div class="scope" role="img" aria-label="Oscilloscope showing the synthesizer output">
+            <div class="scope-title"><span>OUTPUT / SCOPE</span><span class="scope-status"><i id="signal-light" aria-hidden="true"></i><span id="scope-state">STANDBY</span></span></div>
+            <div class="scope-glass"><canvas id="scope" width="700" height="118"></canvas></div>
+          </div>
+          <div class="bpm"><output id="bpm" class="sr-only" aria-label="Tempo in beats per minute">124</output><canvas id="tempo-display" width="144" height="68" aria-hidden="true"></canvas><span aria-hidden="true">BPM</span></div>
+        </div>
+        <div class="console-body">
+          <div class="voice">
+            <div id="modules" class="modules" aria-label="Voice controls"></div>
+            <div class="rhythm">
+              <div class="transport" aria-label="Transport">
+                <div class="transport-key trigger-key"><span aria-hidden="true">Trigger</span><button id="trigger" class="hardware-button" aria-label="Trigger"></button></div>
+                <div id="tempo-knob"></div>
+                <div class="transport-key run-key"><span aria-hidden="true" class="run-caption"><i class="run-led"></i><span id="run-label">Run</span></span><button id="run" class="run" aria-pressed="false" aria-label="Run"></button></div>
+                <div class="transport-key advance-key"><span aria-hidden="true">Advance</span><button id="advance" class="hardware-button" aria-label="Advance"></button></div>
+              </div>
+              <section class="sequencer" aria-labelledby="seq-title">
+                <div class="section-line"><h2 id="seq-title">Step sequencer</h2></div>
+                <div class="seq-grid">
+                  <div class="row-labels" aria-hidden="true"><span></span><span>Pitch</span><span></span><span>Velocity</span></div>
+                  <div id="steps"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <section class="patchbay" aria-labelledby="patch-title">
+            <div class="section-line"><h2 id="patch-title">Patch bay</h2><button id="clear" disabled>Clear</button></div>
+            <div class="jacks" id="jacks"></div>
+            <p id="patch-hint" aria-live="polite">Select an output and an input.</p>
+            <canvas class="cables" aria-hidden="true"></canvas>
+          </section>
+        </div>
+        <div class="panel-signature">
+          <i class="panel-screw" aria-hidden="true"></i><span class="panel-model">DFAM</span><span class="panel-caption">Drummer From<br>Another Mother</span><span class="panel-caption instrument-type">Semi-modular analog<br>percussion synthesizer</span><i class="panel-screw lower-mid" aria-hidden="true"></i><span id="status" role="status">Ready to play</span><i class="panel-screw" aria-hidden="true"></i>
+        </div>
+        <div class="front-rail" aria-hidden="true"></div>
+      </section>
+      <div class="cheek" aria-hidden="true"></div>
+    </div>
+    <footer>
+      <div class="shortcuts"><span><kbd>Space</kbd> Run / Stop</span><span><kbd>T</kbd> Trigger</span><span><kbd>A</kbd> Advance</span></div>
+      <div class="footer-links"><button id="help" type="button">Quick guide</button><a href="https://cdn.inmusicbrands.com/Moog/DFAM/DFAM_Manual.pdf" target="_blank" rel="noopener">DFAM manual <span aria-hidden="true">↗</span></a></div>
+    </footer>
+  </main>
+  <dialog id="guide">
+    <form method="dialog"><button aria-label="Close quick guide">Close</button></form>
+    <h2>Play the DFAM</h2>
+    <ol>
+      <li>Browse starting patches with <strong>Prev</strong> and <strong>Next</strong>, then press <strong>Load</strong> to apply one. Press <strong>Run</strong> to hear it. Drag around a knob’s rim to turn it, or drag vertically from its center. You can also focus a knob and use the arrow keys. Click a switch to move it to the next position. Double-click to restore its patch value.</li>
+      <li>Shape each step with <strong>Pitch</strong> and <strong>Velocity</strong>. At zero velocity, a step is silent. With playback stopped, use <strong>Advance</strong> to select a step and <strong>Trigger</strong> to hear it.</li>
+      <li>Warehouse Pulse starts with <strong>Pitch</strong> patched to <strong>VCF Mod</strong>. Select the connected input to unplug it, then try connecting <strong>VCO 2</strong> to <strong>Ext Audio</strong>.</li>
+    </ol>
+    <p>Space runs or stops the sequencer. T triggers the selected step and A advances it.</p>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
