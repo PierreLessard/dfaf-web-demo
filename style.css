@@ -130,7 +130,6 @@ h2{font:700 13px/1 var(--print);letter-spacing:.055em;text-transform:uppercase;m
 .panel-signature{position:relative;display:flex;align-items:center;gap:10px;border-top:1px solid var(--rule);margin-top:10px;padding:13px 8px 10px;color:var(--ink)}
 .panel-model{font:700 clamp(31px,2.85vw,44px)/.88 var(--print);letter-spacing:-.025em}
 .panel-caption{border-left:1px solid #bebfb3a8;padding-left:10px;font:700 clamp(10px,.95vw,14px)/1 var(--print);letter-spacing:.015em;text-transform:uppercase}
-#status{margin-left:auto;padding-left:15px;color:var(--soft-ink);text-align:right;font:700 11px/1.2 var(--print);letter-spacing:.05em;text-transform:uppercase}
 .bench-notes{display:flex;justify-content:space-between;gap:14px;padding:0 3px 16px;color:#cfcabd;font:600 12px/1.45 DM,sans-serif;text-shadow:0 1px 1px #0d0c0a99}
 .shortcuts,.footer-links{display:flex;align-items:center;gap:16px}
 .shortcuts{flex-wrap:wrap;gap:8px 17px}
@@ -200,7 +199,6 @@ dialog p,dialog li{font-size:14px;line-height:1.45}
   .panel-signature .lower-mid{display:none}
   .panel-caption{padding-left:6px}
   .panel-model{font-size:30px}
-  #status{font-size:9px;padding:0;max-width:56px}
   .bench-notes{padding:0 3px 12px;justify-content:flex-end}
   .shortcuts{display:none}
 }

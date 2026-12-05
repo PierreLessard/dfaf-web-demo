@@ -60,7 +60,6 @@ function setTransport(isRunning) {
   $('run').setAttribute('aria-label', label);
   $('advance').disabled = isRunning;
   $('scope-state').textContent = isRunning ? 'LIVE' : 'STANDBY';
-  $('status').textContent = isRunning ? 'Sequencer running' : 'Ready to play';
 }
 
 async function startAudio() {
@@ -120,7 +119,6 @@ async function command(type) {
     if (type === 'run') setTransport(next === 'run');
   } catch (error) {
     console.error(error);
-    $('status').textContent = 'Audio unavailable. Try reloading over HTTPS or localhost.';
     $('scope-state').textContent = 'OFFLINE';
   } finally {
     if (type === 'run') pendingRun = false;
