@@ -478,23 +478,22 @@ function browsePatch(direction) {
 $('patch-prev').addEventListener('click', () => browsePatch(-1));
 $('patch-next').addEventListener('click', () => browsePatch(1));
 $('reset').addEventListener('click', loadPatch);
-$('help').addEventListener('click', () => $('guide').showModal());
 for (const id of ['run', 'trigger', 'advance']) {
   const button = $(id);
   button.addEventListener('click', () => command(id));
 }
 // Buttons activate on Space keyup; swallow it so only Run / Stop responds.
 document.addEventListener('keyup', (event) => {
-  if (event.code === 'Space' && !$('guide').open && !event.target.closest('select, input, textarea')) event.preventDefault();
+  if (event.code === 'Space' && !event.target.closest('select, input, textarea')) event.preventDefault();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && browsedPatch !== reference && !$('guide').open) {
+  if (event.key === 'Escape' && browsedPatch !== reference) {
     browsedPatch = reference;
     renderPreset();
     return;
   }
   if (event.code === 'Space' && event.repeat && !event.target.closest('select, input, textarea')) event.preventDefault();
-  if ($('guide').open || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   // Space is the panel's Run / Stop key wherever focus is, so it never
   // re-presses the last control that was clicked.
   if (event.code === 'Space' && !event.target.closest('select, input, textarea')) {
