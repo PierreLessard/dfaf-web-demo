@@ -362,7 +362,7 @@ function settleCable(input) {
   if (cableFrame) return;
   const animate = (now) => {
     for (const [key, start] of cableMotion) {
-      if (!routes[key] || now - start >= 680) cableMotion.delete(key);
+      if (!routes[key] || now - start >= 1400) cableMotion.delete(key);
     }
     drawCables(now);
     cableFrame = cableMotion.size ? requestAnimationFrame(animate) : undefined;
@@ -377,6 +377,7 @@ function drawCables(now = performance.now()) {
     return {x: rect.left - bounds.left + rect.width / 2, y: rect.top - bounds.top + rect.height / 2};
   };
   const leads = Object.entries(routes).map(([input, output]) => ({
+    key: `${output}>${input}`,
     from: point(output),
     to: point(input),
     tint: cableTint(input),

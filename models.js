@@ -194,75 +194,199 @@ export function drawToggle(canvas, position) {
   return true;
 }
 
-// Points on the cord start and finish along the axes of the strain reliefs.
-// The two cubic spans share a tangent so the jacket stays smooth as it settles.
-function cordPath(from, to, width, height, index, motion) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const length = Math.hypot(dx, dy);
-  const flex = motion === null ? 0 : 22 * Math.exp(-7.8 * motion) * Math.sin(25 * motion);
-  const side = (from.x + to.x) / 2 < width / 2 ? 1 : -1;
-  const mx = (from.x + to.x) / 2 + side * Math.max(0, 30 - Math.abs(dx) * .34) + flex;
-  // A real lead hangs further the longer it is, so short hops stay taut and
-  // long runs swing well below both sockets.
-  const sag = Math.min(118, 24 + length * .27) + index * 4;
-  const my = Math.min(height - 10, (from.y + to.y) / 2 + sag + flex * .35);
-  const lift = Math.min(30, 10 + length * .1);
-  const path = new Path2D();
-  path.moveTo(from.x, from.y);
-  path.bezierCurveTo(from.x, from.y - lift, mx - dx * .29, my - dy * .28, mx, my);
-  path.bezierCurveTo(mx + dx * .29, my + dy * .28, to.x, to.y - lift, to.x, to.y);
-  return path;
+// Each lead is a short rope simulation: fixed length, gravity, a little
+// bending stiffness, and the first link pinned along the plug's strain
+// relief. That gives the lopsided catenary of a real cable instead of a
+// drawn curve, and the same model swings and settles after patching.
+const ropes = new Map();
+const GRAVITY = .42;
+const DAMPING = .955;
+
+function makeRope(from, to) {
+  const span = Math.hypot(to.x - from.x, to.y - from.y);
+  const length = span * 1.1 + 22 + Math.min(34, span * .12);
+  const count = Math.max(14, Math.min(42, Math.round(length / 9)));
+  const points = [];
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    // Starts from a shallow hang, so a new cable drops and swings.
+    const x = from.x + (to.x - from.x) * t;
+    const y = from.y + (to.y - from.y) * t + Math.sin(Math.PI * t) * (span * .12 + 10);
+    points.push({x, y, px: x, py: y});
+  }
+  return {points, rest: length / count, from: {...from}, to: {...to}};
 }
 
-const jackets = [[202,78,30],[47,144,158],[186,58,86],[210,153,47],[132,99,166]];
-function stroke(ctx, path, dx, dy, width, color) {
-  ctx.save();
-  ctx.translate(dx, dy);
+function stepRope(rope, width, height) {
+  const {points, rest} = rope;
+  const n = points.length - 1;
+  // Pin both plug tails. A plug faces the camera, so the strain relief only
+  // nudges the cable up the screen (the 15 degree view) and lets it leave
+  // in whichever direction the slack pulls.
+  const lead = rest * .3;
+  const pins = [
+    [0, rope.from.x, rope.from.y], [1, rope.from.x, rope.from.y - lead],
+    [n, rope.to.x, rope.to.y], [n - 1, rope.to.x, rope.to.y - lead]
+  ];
+  for (let i = 2; i < n - 1; i++) {
+    const p = points[i];
+    const vx = (p.x - p.px) * DAMPING;
+    const vy = (p.y - p.py) * DAMPING;
+    p.px = p.x; p.py = p.y;
+    p.x += vx;
+    p.y += vy + GRAVITY;
+  }
+  for (let k = 0; k < 14; k++) {
+    for (const [i, x, y] of pins) { points[i].x = x; points[i].y = y; }
+    for (let i = 0; i < n; i++) {
+      const a = points[i], b = points[i + 1];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1e-6;
+      const f = (d - rest) / d * .5;
+      a.x += dx * f; a.y += dy * f;
+      b.x -= dx * f; b.y -= dy * f;
+    }
+    // Bending stiffness: neighbours two links apart resist folding.
+    for (let i = 0; i < n - 1; i++) {
+      const a = points[i], b = points[i + 2];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1e-6;
+      const min = rest * 1.92;
+      if (d >= min) continue;
+      const f = (d - min) / d * .24;
+      a.x += dx * f; a.y += dy * f;
+      b.x -= dx * f; b.y -= dy * f;
+    }
+    for (const p of points) {
+      p.x = Math.max(4, Math.min(width - 4, p.x));
+      p.y = Math.min(height - 5, p.y);
+    }
+  }
+  for (const [i, x, y] of pins) { points[i].x = x; points[i].y = y; }
+}
+
+function rope(key, from, to, width, height, motion) {
+  let r = ropes.get(key);
+  const moved = r && (Math.hypot(r.from.x - from.x, r.from.y - from.y) > .5 || Math.hypot(r.to.x - to.x, r.to.y - to.y) > .5);
+  if (!r || moved) {
+    r = makeRope(from, to);
+    ropes.set(key, r);
+    r.settled = false;
+  }
+  if (motion !== null && !r.settled) {
+    // Animated drop: advance the simulation in real time.
+    const due = Math.round(motion * 60 * 1.6);
+    while ((r.steps || 0) < due) { stepRope(r, width, height); r.steps = (r.steps || 0) + 1; }
+  } else if (!r.settled) {
+    for (let i = r.steps || 0; i < 520; i++) stepRope(r, width, height);
+    r.settled = true;
+  }
+  return r.points;
+}
+
+// Smooth the chain through segment midpoints and resample it, so each
+// sample carries a tangent for the tube shading.
+function samples(points) {
+  const out = [];
+  const add = (x, y) => out.push({x, y});
+  add(points[0].x, points[0].y);
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[i - 1], b = points[i], c = points[i + 1];
+    const s = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
+    const e = {x: (b.x + c.x) / 2, y: (b.y + c.y) / 2};
+    for (let t = i === 1 ? 0 : .25; t <= 1; t += .25) {
+      const u = 1 - t;
+      add(u * u * s.x + 2 * u * t * b.x + t * t * e.x, u * u * s.y + 2 * u * t * b.y + t * t * e.y);
+    }
+  }
+  const last = points[points.length - 1];
+  add(last.x, last.y);
+  for (let i = 0; i < out.length; i++) {
+    const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+    out[i].nx = -dy / d;
+    out[i].ny = dx / d;
+    out[i].t = i / (out.length - 1);
+  }
+  return out;
+}
+
+const LIGHT = (() => { const x = -.52, y = -.85, d = Math.hypot(x, y); return {x: x / d, y: y / d}; })();
+
+// A polyline displaced across the tube toward the key light. Where the cable
+// runs along the light the highlight stays centred; across it, it rolls to
+// the lit side, as on a real cylinder.
+function band(ctx, pts, shift, width, color) {
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const facing = p.nx * LIGHT.x + p.ny * LIGHT.y;
+    const x = p.x + p.nx * facing * shift;
+    const y = p.y + p.ny * facing * shift;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  });
   ctx.lineWidth = width;
   ctx.strokeStyle = color;
-  ctx.stroke(path);
+  ctx.stroke();
+}
+
+// Shadow offset grows with the cable's height above the panel: greatest at
+// the plug tails, least where the slack falls back toward the panel.
+function shadow(ctx, pts, reach, width, blur, alpha) {
+  ctx.save();
+  ctx.filter = `blur(${blur}px)`;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const lift = .42 + .58 * Math.pow(Math.abs(1 - 2 * p.t), 1.6);
+    const x = p.x + reach * .55 * lift;
+    const y = p.y + reach * lift;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  });
+  ctx.lineWidth = width;
+  ctx.strokeStyle = `rgba(0,0,0,${alpha})`;
+  ctx.stroke();
   ctx.restore();
 }
+
+const jackets = [[196,74,30],[40,132,146],[178,52,80],[204,146,42],[120,90,158]];
 
 export function drawLeads(canvas, width, height, leads) {
   const ctx = surface(canvas, width, height);
   if (!ctx) return;
+  for (const key of ropes.keys()) if (!leads.some(l => l.key === key)) ropes.delete(key);
   const plugSize = 46;
   // The plug base sits .55 model units below the cell center. Its 1.46-unit
   // relief leans 33 degrees, viewed through the 15-degree product camera.
   const base = .5 + .55 / 2.9;
   const tipY = plugSize * (.19 * Math.sin(15*radians) + 1.46 * Math.sin(48*radians)) / 2.9;
-  const top = ({x,y}) => ({x, y: y - tipY});
-  const paths = leads.map(({from,to,tint,motion}, index) => ({
-    from, to, tint, path:cordPath(top(from), top(to), width, height, index, motion)
+  const top = ({x,y}) => ({x, y: y - tipY + 1.5});
+  const cables = leads.map(({key, from, to, tint, motion}) => ({
+    from, to, tint, pts: samples(rope(key, top(from), top(to), width, height, motion))
   }));
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  // Two shadows: a broad, soft one from the lead lifted off the panel and a
-  // tighter one where it nears the sockets.
-  ctx.save();
-  ctx.filter = 'blur(3.4px)';
-  for (const {path} of paths) stroke(ctx, path, 6, 10, 7.4, 'rgba(0,0,0,.46)');
-  ctx.filter = 'blur(1.2px)';
-  for (const {path} of paths) stroke(ctx, path, 2, 3.5, 7, 'rgba(0,0,0,.32)');
-  ctx.restore();
   // Plugs go down first. Each lead leaves the back of its plug, the part
   // nearest the camera, so a lead that swings down passes in front of the
   // plug bodies instead of disappearing behind them.
   if (loaded) {
-    for (const {from,to,tint} of paths) {
+    for (const {from,to,tint} of cables) {
       for (const {x,y} of [from,to]) piece(ctx, tint, 3, x - plugSize / 2, y - plugSize * base, plugSize);
     }
   }
-  for (const {tint,path} of paths) {
+  const w = 7;
+  // Shadow then jacket, cable by cable, so later leads shade earlier ones.
+  for (const {tint, pts} of cables) {
+    shadow(ctx, pts, 11, w * 1.05, 4.5, .38);
+    shadow(ctx, pts, 4, w * .95, 1.4, .3);
     const rgb = jackets[tint];
-    const color = (factor, white = 0) => 'rgb(' + rgb.map(v => Math.min(255, Math.round(v * factor + white))).join(',') + ')';
-    stroke(ctx, path, 0, 0, 7.6, color(.3));
-    stroke(ctx, path, -.3, -.4, 6.6, color(.62));
-    stroke(ctx, path, -.6, -.75, 5.3, color(.9));
-    stroke(ctx, path, -.95, -1.1, 3.4, color(1.02, 8));
-    stroke(ctx, path, -1.2, -1.45, 1.5, color(1, 38));
-    stroke(ctx, path, -1.3, -1.6, .55, 'rgba(255,255,255,.55)');
+    const c = (f, lift = 0, a = 1) => `rgba(${rgb.map(v => Math.min(255, Math.round(v * f + lift))).join(',')},${a})`;
+    // Matte PVC jacket: dark terminator, broad diffuse lobe, soft sheen,
+    // a thin specular line and a faint bounce on the shadow side.
+    band(ctx, pts, 0, w, c(.2));
+    band(ctx, pts, w * .07, w * .86, c(.46));
+    band(ctx, pts, w * .13, w * .66, c(.74));
+    band(ctx, pts, w * .19, w * .44, c(.93, 4));
+    band(ctx, pts, w * .25, w * .24, c(1, 26, .85));
+    band(ctx, pts, w * .29, w * .09, 'rgba(255,250,240,.5)');
+    band(ctx, pts, -w * .4, w * .1, c(.62, 10, .55));
   }
 }
