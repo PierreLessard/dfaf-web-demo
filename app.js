@@ -103,7 +103,7 @@ async function command(type) {
   if (key && !key.disabled) {
     key.classList.add('depressed');
     clearTimeout(key.releaseTimer);
-    key.releaseTimer = setTimeout(() => key.classList.remove('depressed'), 105);
+    key.releaseTimer = setTimeout(() => key.classList.remove('depressed'), 150);
   }
   if (type === 'advance' && !running) {
     setStep((active + 1) % 8);
@@ -485,14 +485,21 @@ for (const id of ['run', 'trigger', 'advance']) {
   const button = $(id);
   button.addEventListener('click', () => command(id));
 }
+// Buttons activate on Space keyup; swallow it so only Run / Stop responds.
+document.addEventListener('keyup', (event) => {
+  if (event.code === 'Space' && !$('guide').open && !event.target.closest('select, input, textarea')) event.preventDefault();
+});
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && browsedPatch !== reference && !$('guide').open) {
     browsedPatch = reference;
     renderPreset();
     return;
   }
+  if (event.code === 'Space' && event.repeat && !event.target.closest('select, input, textarea')) event.preventDefault();
   if ($('guide').open || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.code === 'Space' && !event.target.closest('button, select, summary, a, [role=slider]')) {
+  // Space is the panel's Run / Stop key wherever focus is, so it never
+  // re-presses the last control that was clicked.
+  if (event.code === 'Space' && !event.target.closest('select, input, textarea')) {
     event.preventDefault();
     command('run');
   }

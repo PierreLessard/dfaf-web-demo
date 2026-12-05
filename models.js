@@ -189,7 +189,15 @@ export function drawLeads(canvas, width, height, leads) {
   ctx.filter = 'blur(1.2px)';
   for (const {path} of paths) stroke(ctx, path, 2, 3.5, 7, 'rgba(0,0,0,.32)');
   ctx.restore();
-  for (const {from,to,tint,path} of paths) {
+  // Plugs go down first. Each lead leaves the back of its plug, the part
+  // nearest the camera, so a lead that swings down passes in front of the
+  // plug bodies instead of disappearing behind them.
+  if (loaded) {
+    for (const {from,to,tint} of paths) {
+      for (const {x,y} of [from,to]) piece(ctx, tint, 3, x - plugSize / 2, y - plugSize * base, plugSize);
+    }
+  }
+  for (const {tint,path} of paths) {
     const rgb = jackets[tint];
     const color = (factor, white = 0) => 'rgb(' + rgb.map(v => Math.min(255, Math.round(v * factor + white))).join(',') + ')';
     stroke(ctx, path, 0, 0, 7.6, color(.3));
@@ -198,8 +206,5 @@ export function drawLeads(canvas, width, height, leads) {
     stroke(ctx, path, -.95, -1.1, 3.4, color(1.02, 8));
     stroke(ctx, path, -1.2, -1.45, 1.5, color(1, 38));
     stroke(ctx, path, -1.3, -1.6, .55, 'rgba(255,255,255,.55)');
-    for (const {x,y} of [from,to]) {
-      if (loaded) piece(ctx, tint, 3, x - plugSize / 2, y - plugSize * base, plugSize);
-    }
   }
 }

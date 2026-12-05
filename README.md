@@ -16,4 +16,4 @@ Open http://localhost:8000 and press **Run**. The demo uses native browser modul
 
 The browser engine models the two oscillators, FM, hard sync, three velocity-sensitive envelopes, resonant filtering and internal patching. It uses a practical 10–360 BPM range on the panel, with additional modulation through the Tempo input. The sound is a digital approximation, and the patch sockets route signals within the browser.
 
-Surface maps from [Smoked Walnut Veneer](https://polyhaven.com/a/smoked_walnut_veneer) and [Denim Fabric](https://polyhaven.com/a/denim_fabric) by Poly Haven and [Metal 012](https://ambientcg.com/view?id=Metal012) by ambientCG, all CC0.
+Surface maps from [Black Walnut Veneer 02](https://polyhaven.com/a/black_walnut_veneer_02), [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) by Poly Haven and [Metal 012](https://ambientcg.com/view?id=Metal012) by ambientCG, all CC0.

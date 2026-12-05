@@ -3,19 +3,19 @@
 @font-face{font-family:DM;src:url('assets/dm-sans.woff2') format('woff2');font-weight:400 700;font-display:swap}
 :root{font-family:DM,sans-serif;color:#242522;background:#45423b;--ink:#e2e0d4;--soft-ink:#c5c3b7;--rule:#b6b7aa4a;--print:Panel,'Arial Narrow',sans-serif}
 *{box-sizing:border-box}
-body{min-height:100vh;min-height:100svh;margin:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 62% 54% at 42% 26%,#fff0d838,transparent 72%),radial-gradient(ellipse 115% 100% at 48% 38%,transparent 42%,#0c0b0994 100%),linear-gradient(#77736a,#77736a),url('assets/workmat.webp') center top/952px 1024px;background-blend-mode:normal,normal,multiply,normal}
-main{width:100%;max-width:1540px;margin:auto;padding:clamp(22px,3.8vw,60px) clamp(14px,3.4vw,52px) 14px}
+body{min-height:100vh;min-height:100svh;margin:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 62% 54% at 42% 28%,#fff0d82e,transparent 72%),radial-gradient(ellipse 115% 100% at 48% 40%,transparent 40%,#0b0a08a8 100%),linear-gradient(#8b867c,#8b867c),linear-gradient(#a49e9285,#a49e9285),url('assets/concrete.webp') center top/880px 880px;background-blend-mode:normal,normal,multiply,normal,normal;background-color:#45423b}
+main{width:100%;max-width:1540px;margin:auto;padding:clamp(16px,2.4vw,36px) clamp(14px,3.4vw,52px) clamp(36px,5vw,76px)}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:none}
 button:focus-visible:not(:disabled),.knob:focus-visible .hardware-model{filter:brightness(1.23)}
-footer :focus-visible,dialog :focus-visible{text-decoration:underline;text-underline-offset:3px}
+.bench-notes :focus-visible,dialog :focus-visible{text-decoration:underline;text-underline-offset:3px}
 ::selection{background:#d07946;color:#171714}
 h2{font:700 13px/1 var(--print);letter-spacing:.055em;text-transform:uppercase;margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .case{display:grid;grid-template-columns:clamp(18px,1.85vw,30px) minmax(0,1fr) clamp(18px,1.85vw,30px);border-radius:6px 6px 5px 5px;isolation:isolate;background:#161615;box-shadow:0 1px 1px #f8f0df38,1px 3px 3px #0a0806d0,4px 10px 10px -3px #0a0806b8,10px 26px 28px -10px #080604b0,18px 52px 64px -18px #050403a8}
-.cheek{position:relative;z-index:1;border-radius:6px 1px 1px 5px;border:1px solid #2b190f;background:linear-gradient(90deg,#1a0e0880,#f1c08a1f 14%,transparent 32% 68%,#1a0d06d0),linear-gradient(170deg,#ffd9a514,transparent 40%,#1309044d),linear-gradient(#8a5636,#8a5636),url('assets/walnut.webp') 27% 20% / 300px 420px;background-blend-mode:normal,normal,multiply,normal;box-shadow:inset 2px 0 1px #d0a37a88,inset 0 2px 1px #d7b08a88,inset 0 -4px 3px #281c16a8,2px 1px 2px #070707aa}
-.cheek:last-child{border-radius:1px 6px 5px 1px;background-position:center,center,center,72% 63%;box-shadow:inset 1px 0 1px #d6ad82a6,inset -2px 0 2px #241a13a1,inset 0 2px 1px #d7b08a66,inset 0 -4px 3px #332016a8,-1px 1px 2px #080707c9}
+.cheek{position:relative;z-index:1;border-radius:6px 2px 2px 5px;border:1px solid #1e100a;background:linear-gradient(90deg,#120804b0 0,#12080440 6%,#ffd6a838 16%,#ffe2bd1a 26%,transparent 40% 72%,#0e060366 90%,#0a0402c4),linear-gradient(180deg,#ffe0b81c,transparent 18% 82%,#0a04026b),url('assets/walnut.webp') 30% 12% / 210px 420px,#3b2214;box-shadow:inset 0 2px 1px #e8bf9466,inset 0 -3px 2px #1a0d07b8,2px 1px 2px #070707aa}
+.cheek:last-child{border-radius:2px 6px 5px 2px;background-position:center,center,68% 58%;transform:scaleX(-1);box-shadow:inset 0 2px 1px #e8bf9466,inset 0 -3px 2px #1a0d07b8,2px 1px 2px #070707aa}
 .instrument{position:relative;min-width:0;padding:23px clamp(19px,2vw,32px) 24px;color:var(--ink);border-block:1px solid #131414;background:radial-gradient(ellipse at 19% 1%,#d6d3c116 0%,transparent 52%),linear-gradient(112deg,#d0cec908,#07090a10 52%,#0005),url('assets/brushed-metal.webp') center / 690px 415px;box-shadow:inset 0 1px #adaba36b,inset 0 3px 2px #95958b21,inset 1px 0 2px #0b0b0a,inset -1px 0 2px #0b0b0a}
 .front-rail{position:absolute;inset:auto 0 -1px;height:17px;border-top:1px solid #101011;border-bottom:1px solid #101011;background:linear-gradient(#d6d6ce28 0%,#9b9b9909 14%,#14151745 36%,#0808087d 92%,#050505b3),url('assets/brushed-metal.webp') 24% 72% / 680px 290px;box-shadow:0 -1px 0 #a6a69e52}
 .panel-screw{position:absolute;width:23px;height:23px;pointer-events:none;--col:7;--row:1}
@@ -118,19 +118,25 @@ h2{font:700 13px/1 var(--print);letter-spacing:.055em;text-transform:uppercase;m
 #patch-hint{min-height:27px;font:500 10px/1.3 DM,sans-serif;color:var(--soft-ink);margin:5px 3px 0}
 .cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hardware-loaded :is(.panel-screw,.socket,.led,.run-led,#signal-light,.transport-key button){background-image:var(--atlas,url('assets/hardware.webp'));background-color:transparent;background-size:800% 400%;background-repeat:no-repeat;background-position:calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 3);box-shadow:none}
-.hardware-loaded .transport-key button:is(:active,.depressed){background-position:calc(var(--pressed) * 100% / 7) 66.666667%}
+.transport-key button{transition:transform 60ms ease-out,filter 60ms ease-out}
+/* The ID inside the sprite rule's :is() list raises its specificity, so the
+   pressed frame needs IDs too. The cap also travels into the panel. */
+.transport-key :is(#run,#trigger,#advance):is(:active,.depressed):not(:disabled){transform:translateY(1px) scale(.94);filter:brightness(.84) contrast(1.06);transition-duration:20ms}
+.hardware-loaded .transport-key :is(#run,#trigger,#advance):is(:active,.depressed):not(:disabled){background-position:calc(var(--pressed) * 100% / 7) 66.666667%}
+.patch-keys button{transition:transform 60ms ease-out}
+.patch-keys button:active{transform:translateY(1px)}
 .transport-key button:disabled{cursor:default}
 
 .panel-signature{position:relative;display:flex;align-items:center;gap:10px;border-top:1px solid var(--rule);margin-top:10px;padding:13px 8px 10px;color:var(--ink)}
 .panel-model{font:700 clamp(31px,2.85vw,44px)/.88 var(--print);letter-spacing:-.025em}
 .panel-caption{border-left:1px solid #bebfb3a8;padding-left:10px;font:700 clamp(10px,.95vw,14px)/1 var(--print);letter-spacing:.015em;text-transform:uppercase}
 #status{margin-left:auto;padding-left:15px;color:var(--soft-ink);text-align:right;font:700 11px/1.2 var(--print);letter-spacing:.05em;text-transform:uppercase}
-footer{display:flex;justify-content:space-between;gap:14px;padding:21px 3px 12px;color:#cfcabd;font:600 12px/1.45 DM,sans-serif;text-shadow:0 1px 1px #0d0c0a99}
+.bench-notes{display:flex;justify-content:space-between;gap:14px;padding:0 3px 16px;color:#cfcabd;font:600 12px/1.45 DM,sans-serif;text-shadow:0 1px 1px #0d0c0a99}
 .shortcuts,.footer-links{display:flex;align-items:center;gap:16px}
 .shortcuts{flex-wrap:wrap;gap:8px 17px}
 kbd{display:inline-block;padding:0 4px;margin-right:3px;min-width:17px;border:1px solid #d6d1c44d;border-radius:3px;text-align:center;font:inherit;box-shadow:0 1px #0b0a0866}
-footer a,footer button{color:inherit;text-underline-offset:3px;white-space:nowrap}
-footer button{padding:0;border:0;background:none;text-decoration:underline}
+.bench-notes a,.bench-notes button{color:inherit;text-underline-offset:3px;white-space:nowrap}
+.bench-notes button{padding:0;border:0;background:none;text-decoration:underline}
 dialog{width:min(460px,calc(100% - 30px));background:#eeeae0;color:#252620;border:1px solid #77766c;border-radius:5px;padding:25px;box-shadow:5px 16px 60px #12130d80}
 dialog::backdrop{background:#171915a6}
 dialog form{float:right}
@@ -159,7 +165,7 @@ dialog p,dialog li{font-size:14px;line-height:1.45}
   .patchbay .cables{z-index:1}
 }
 @media(max-width:680px){
-  main{padding:15px 8px 6px}
+  main{padding:12px 8px 28px}
   .case{grid-template-columns:12px minmax(0,1fr) 12px}
   .instrument{padding:22px 12px 21px}
   .console-top{grid-template-columns:minmax(0,1fr) 68px;gap:12px;padding:0 1px 12px}
@@ -195,7 +201,7 @@ dialog p,dialog li{font-size:14px;line-height:1.45}
   .panel-caption{padding-left:6px}
   .panel-model{font-size:30px}
   #status{font-size:9px;padding:0;max-width:56px}
-  footer{padding:16px 3px;justify-content:flex-end}
+  .bench-notes{padding:0 3px 12px;justify-content:flex-end}
   .shortcuts{display:none}
 }
 @media(max-width:435px){
