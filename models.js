@@ -347,18 +347,96 @@ function shadow(ctx, pts, reach, width, blur, alpha) {
   ctx.restore();
 }
 
+// A 3.5 mm patch plug, drawn as a lathe: a stack of thin circular slices
+// from the jack outward. The camera looks along the plug's axis, tilted
+// 15 degrees, so each slice sits a little higher on screen and only its
+// lower rim stays visible, which builds the barrel, grip rings and taper.
+const PLUG_RISE = 19;
+const PROFILE = [
+  // [height 0..1, radius px, material]
+  [0, 7.7, 'nickel'], [.2, 7.7, 'nickel'],
+  [.2, 9.3, 'body'], [.25, 9.9, 'body'], [.54, 9.9, 'body'], [.6, 9.2, 'body'],
+  [.62, 8.4, 'boot'], [1, 4.9, 'boot']
+];
+const GROOVES = [.33, .4, .47];
+function radiusAt(h) {
+  for (let i = 1; i < PROFILE.length; i++) {
+    const [h0, r0, m0] = PROFILE[i - 1], [h1, r1] = PROFILE[i];
+    if (h <= h1 && h1 > h0) return [r0 + (r1 - r0) * (h - h0) / (h1 - h0), m0];
+  }
+  const last = PROFILE[PROFILE.length - 1];
+  return [last[1], last[2]];
+}
+
+// Three shallow grip grooves on the barrel and five ribs on the boot.
+function relief(h, material) {
+  if (material === 'body') return GROOVES.some(g => Math.abs(h - g) < .014) ? .62 : 1;
+  if (material === 'boot') return .8 + .2 * Math.cos(2 * Math.PI * (h - .62) / .076);
+  return 1;
+}
+
+function drawPlug(ctx, x, y, rgb) {
+  const c = (f, lift = 0, a = 1) => `rgba(${rgb.map(v => Math.min(255, Math.round(v * f + lift))).join(',')},${a})`;
+  // Contact shadow: the plug stands about 30 mm off the panel.
+  ctx.save();
+  ctx.filter = 'blur(3px)';
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.beginPath();
+  ctx.ellipse(x + 4.5, y + 5, 10.5, 9.5, .5, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.restore();
+  const slices = 64;
+  for (let i = 0; i <= slices; i++) {
+    const h = i / slices;
+    const [r, material] = radiusAt(h);
+    const cy = y - h * PLUG_RISE;
+    // Cylinder side, lit from the upper left.
+    const g = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    const ring = relief(h, material);
+    if (material === 'nickel') {
+      g.addColorStop(0, '#5f5e59');
+      g.addColorStop(.28, '#bdbbb3');
+      g.addColorStop(.5, '#84837d');
+      g.addColorStop(.85, '#3c3c38');
+      g.addColorStop(1, '#222220');
+    } else {
+      const k = material === 'boot' ? .92 : 1;
+      g.addColorStop(0, c(.42 * ring * k));
+      g.addColorStop(.22, c(.95 * ring * k, 10));
+      g.addColorStop(.32, c(1.02 * ring * k, 34));
+      g.addColorStop(.46, c(.8 * ring * k));
+      g.addColorStop(.82, c(.36 * ring * k));
+      g.addColorStop(1, c(.18 * k));
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x, cy, r, r * .97, 0, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  // End face of the strain relief, with a slight dome and the cable exit.
+  const [r] = radiusAt(1);
+  const ty = y - PLUG_RISE;
+  const face = ctx.createRadialGradient(x - r * .35, ty - r * .4, r * .1, x, ty, r * 1.05);
+  face.addColorStop(0, c(1.05, 40));
+  face.addColorStop(.45, c(.88, 6));
+  face.addColorStop(1, c(.42));
+  ctx.fillStyle = face;
+  ctx.beginPath();
+  ctx.ellipse(x, ty, r, r * .97, 0, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = c(.22, 0, .8);
+  ctx.beginPath();
+  ctx.ellipse(x, ty + .4, 3.9, 3.7, 0, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
 const jackets = [[196,74,30],[40,132,146],[178,52,80],[204,146,42],[120,90,158]];
 
 export function drawLeads(canvas, width, height, leads) {
   const ctx = surface(canvas, width, height);
   if (!ctx) return;
   for (const key of ropes.keys()) if (!leads.some(l => l.key === key)) ropes.delete(key);
-  const plugSize = 46;
-  // The plug base sits .55 model units below the cell center. Its 1.46-unit
-  // relief leans 33 degrees, viewed through the 15-degree product camera.
-  const base = .5 + .55 / 2.9;
-  const tipY = plugSize * (.19 * Math.sin(15*radians) + 1.46 * Math.sin(48*radians)) / 2.9;
-  const top = ({x,y}) => ({x, y: y - tipY + 1.5});
+  const top = ({x,y}) => ({x, y: y - PLUG_RISE});
   const cables = leads.map(({key, from, to, tint, motion}) => ({
     from, to, tint, pts: samples(rope(key, top(from), top(to), width, height, motion))
   }));
@@ -367,10 +445,8 @@ export function drawLeads(canvas, width, height, leads) {
   // Plugs go down first. Each lead leaves the back of its plug, the part
   // nearest the camera, so a lead that swings down passes in front of the
   // plug bodies instead of disappearing behind them.
-  if (loaded) {
-    for (const {from,to,tint} of cables) {
-      for (const {x,y} of [from,to]) piece(ctx, tint, 3, x - plugSize / 2, y - plugSize * base, plugSize);
-    }
+  for (const {from,to,tint} of cables) {
+    for (const {x,y} of [from,to]) drawPlug(ctx, x, y, jackets[tint]);
   }
   const w = 7;
   // Shadow then jacket, cable by cable, so later leads shade earlier ones.
