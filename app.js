@@ -56,10 +56,6 @@ function sendState() {
 function setTransport(isRunning) {
   running = isRunning;
   $('run').setAttribute('aria-pressed', isRunning);
-  const label = isRunning ? 'Stop' : 'Run';
-  $('run-label').textContent = label;
-  $('run-shortcut-label').textContent = label;
-  $('run').setAttribute('aria-label', label);
   $('advance').disabled = isRunning;
   $('scope-state').textContent = isRunning ? 'LIVE' : 'STANDBY';
 }
