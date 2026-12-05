@@ -1,4 +1,6 @@
-# DFAM Percussion Workshop
+# DFAF Percussion Workshop
+
+DFAF, the Drummer From Another Father.
 
 A browser-playable instrument inspired by the Moog DFAM. Start a local server from the project directory:
 

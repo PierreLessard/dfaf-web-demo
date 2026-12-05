@@ -27,7 +27,7 @@ function wave(phase, increment, square) {
 const smoothed = ['freq1','freq2','eg1','eg2','fm','mix1','mix2','noise','cutoff',
   'resonance','filterEnv','noiseMod','volume'];
 
-class DfamVoice extends AudioWorkletProcessor {
+class DfafVoice extends AudioWorkletProcessor {
   constructor() {
     super();
     this.settings = base;
@@ -198,4 +198,4 @@ class DfamVoice extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('dfam-voice', DfamVoice);
+registerProcessor('dfaf-voice', DfafVoice);

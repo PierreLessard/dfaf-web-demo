@@ -1,4 +1,4 @@
-"""Bake the DFAM control atlas with Blender 4.3+ and Cycles.
+"""Bake the DFAF control atlas with Blender 4.3+ and Cycles.
 
 blender -b -P scripts/render_hardware.py -- studio_small_09_1k.hdr assets/hardware.webp
 The studio environment is available under CC0 from Poly Haven.

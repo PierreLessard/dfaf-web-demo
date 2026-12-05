@@ -70,7 +70,7 @@ async function startAudio() {
       audio = new AudioContext({ latencyHint: 'interactive' });
       try {
         await Promise.all([audio.audioWorklet.addModule('./synth.js'), audio.resume()]);
-        synth = new AudioWorkletNode(audio, 'dfam-voice', { numberOfInputs: 0, outputChannelCount: [1] });
+        synth = new AudioWorkletNode(audio, 'dfaf-voice', { numberOfInputs: 0, outputChannelCount: [1] });
         synth.port.postMessage({ type: 'settings', state, routes });
         synth.port.postMessage({ type: 'select', step: active });
         synth.port.onmessage = ({data}) => {
