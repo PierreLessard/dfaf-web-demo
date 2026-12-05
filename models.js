@@ -34,10 +34,64 @@ function fadeCellShadows() {
   g.putImageData(image, 0, 0);
 }
 
+// The renders read as polished CG: mirror-bright caps with a hard conic
+// sweep, and wet streaks on the black skirts. Real DFAM knobs are bead-
+// blasted phenolic with lathe-turned aluminium caps, so settle the knob cells
+// to a satin finish: compress the speculars, add fine turning rings to the
+// caps and a little grain everywhere.
+function satinKnobs() {
+  const w = atlas.width;
+  const size = w / 8;
+  const g = atlas.getContext('2d', {willReadFrequently: true});
+  const image = g.getImageData(0, 0, w, size * 2);
+  const data = image.data;
+  const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  let seed = 7;
+  const grain = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647 - .5;
+  };
+  for (let y = 0; y < size * 2; y++) {
+    const row = Math.floor(y / size);
+    const cy = (y % size + .5) / size - .477;
+    for (let x = 0; x < w; x++) {
+      const col = Math.floor(x / size);
+      if (row === 1 && col > 3) continue;
+      const i = (y * w + x) * 4;
+      if (data[i + 3] < 8) continue;
+      const cx = (x % size + .5) / size - .5;
+      const r = Math.hypot(cx, cy);
+      const r0 = data[i], g0 = data[i + 1], b0 = data[i + 2];
+      const lum = (r0 * .2126 + g0 * .7152 + b0 * .0722) / 255;
+      // Cap: lower its contrast around brushed-aluminium grey, and cut the
+      // lathe rings into it.
+      const cap = row === 0 ? 1 - smooth(.232, .252, r) : 0;
+      const turned = .6 + (lum - .6) * .58 + .018 * Math.sin(r * size * 2.6) + .012 * Math.sin(r * size * 7.3);
+      // Skirt: a soft shoulder keeps form shading but drops the wet highlights.
+      const knee = .14;
+      const satin = lum < knee ? lum : knee + (lum - knee) * .38;
+      let target = cap * Math.min(turned, .8) + (1 - cap) * satin;
+      target += grain() * (cap ? .028 : .018);
+      const k = lum > .002 ? Math.max(0, target) / lum : 1;
+      const grey = target * 255;
+      // Pull the caps slightly toward neutral grey; the skirts keep their tint.
+      const mix = cap * .35;
+      data[i] = Math.min(255, r0 * k * (1 - mix) + grey * mix);
+      data[i + 1] = Math.min(255, g0 * k * (1 - mix) + grey * mix);
+      data[i + 2] = Math.min(255, b0 * k * (1 - mix) + grey * mix);
+    }
+  }
+  g.putImageData(image, 0, 0);
+}
+
 export const hardwareReady = source.decode().then(async () => {
   atlas.width = source.naturalWidth;
   atlas.height = source.naturalHeight;
   atlas.getContext('2d').drawImage(source, 0, 0);
+  satinKnobs();
   fadeCellShadows();
   loaded = true;
   const blob = await new Promise(resolve => atlas.toBlob(resolve, 'image/png'));
@@ -95,18 +149,22 @@ function inlay(ctx, size, angle, trim) {
   ctx.translate(x, y);
   ctx.scale(1, cameraCos);
   ctx.rotate(a);
-  ctx.fillStyle = '#e6e3d4';
+  ctx.fillStyle = '#dcd8ca';
   if (trim) {
     ctx.beginPath();
     ctx.roundRect(-size * .033, -size * .041, size * .066, size * .126, size * .007);
     ctx.fill();
   } else {
+    // A flat painted dot: no outline, just a faint edge where it sits in
+    // the knurled skirt.
     ctx.beginPath();
-    ctx.arc(0, 0, size * .0265, 0, 2 * Math.PI);
+    ctx.arc(0, size * .004, size * .025, 0, 2 * Math.PI);
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
     ctx.fill();
-    ctx.lineWidth = size * .007;
-    ctx.strokeStyle = '#4c4a40';
-    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, size * .023, 0, 2 * Math.PI);
+    ctx.fillStyle = '#d8d4c6';
+    ctx.fill();
   }
   ctx.restore();
 }
