@@ -1,4 +1,5 @@
-import { drawCap, drawLeads, drawToggle, hardwareReady } from './models.js';
+import { drawCap, drawToggle, hardwareReady } from './models.js';
+import { drawLeads } from './cables.js';
 import { patches, sockets } from './patches.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,6 +58,7 @@ function setTransport(isRunning) {
   $('run').setAttribute('aria-pressed', isRunning);
   const label = isRunning ? 'Stop' : 'Run';
   $('run-label').textContent = label;
+  $('run-shortcut-label').textContent = label;
   $('run').setAttribute('aria-label', label);
   $('advance').disabled = isRunning;
   $('scope-state').textContent = isRunning ? 'LIVE' : 'STANDBY';
