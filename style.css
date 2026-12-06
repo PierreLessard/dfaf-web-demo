@@ -4,7 +4,7 @@
 :root{font-family:DM,sans-serif;color:#242522;background:#45423b;--ink:#e2e0d4;--soft-ink:#c5c3b7;--rule:#b6b7aa4a;--print:Panel,'Arial Narrow',sans-serif}
 *{box-sizing:border-box}
 body{min-height:100vh;min-height:100svh;margin:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 62% 54% at 42% 28%,#fff0d82e,transparent 72%),radial-gradient(ellipse 115% 100% at 48% 40%,transparent 40%,#0b0a08a8 100%),linear-gradient(#8b867c,#8b867c),linear-gradient(#a49e9285,#a49e9285),url('assets/concrete.webp') center top/880px 880px;background-blend-mode:normal,normal,multiply,normal,normal;background-color:#45423b}
-main{width:100%;max-width:1540px;margin:auto;padding:clamp(16px,2.4vw,36px) clamp(14px,3.4vw,52px) clamp(36px,5vw,76px)}
+main{width:100%;max-width:1540px;margin:0 auto;padding:clamp(8px,1vw,14px) clamp(14px,3.4vw,52px) clamp(36px,5vw,76px)}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:none}
 button:focus-visible:not(:disabled),.knob:focus-visible .hardware-model{filter:brightness(1.23)}

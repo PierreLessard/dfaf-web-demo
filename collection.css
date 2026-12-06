@@ -1,0 +1,72 @@
+/* The bench, case, console and displays inherit DFAM's style.css. */
+.bench-notes{align-items:center;flex-wrap:wrap}
+.instrument-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-left:auto;font:600 12px/1.45 DM,sans-serif}
+.instrument-nav a{text-decoration:none;color:var(--soft-ink);text-transform:uppercase;letter-spacing:.06em}
+.instrument-nav a[aria-current=page]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.instrument-nav a:hover{text-decoration:underline}
+.panel-scroll{overflow-x:auto;scrollbar-color:#77776b #252623;padding:0 0 6px;margin:12px 0 0}
+.replica{position:relative;aspect-ratio:774/304;min-width:760px;container-type:inline-size;color:var(--ink)}
+.replica-control{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;color:inherit;touch-action:none;background:none}
+.replica-control.knob{width:var(--diameter);height:auto;aspect-ratio:1}
+.replica-control .hardware-model{position:absolute}
+.replica-control.toggle{height:auto;aspect-ratio:1}
+.replica-control.panel-key{border:1px solid #77796e;border-radius:3px;background:linear-gradient(155deg,#64655c,#363831);box-shadow:inset 0 1px #b4b1a180,inset 0 -2px #262823,1px 2px 2px #0009;height:auto;aspect-ratio:1;min-width:0}
+.replica-control.panel-key[aria-pressed=true]{background:#aa7447;box-shadow:inset 0 1px #e3c9a2,1px 2px 2px #0009}
+.replica-control.panel-key:active{filter:brightness(.8)}
+.replica-control.round-key{border:0;border-radius:50%;--col:1;--row:2;background-image:var(--atlas,url('assets/hardware.webp'));background-color:transparent;background-size:800% 400%;background-repeat:no-repeat;background-position:calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 3);box-shadow:none}
+.replica-control.round-key[data-control=run]{--col:0}
+.replica-control.round-key[aria-pressed=true]{filter:brightness(1.15)}
+.replica-control.jack{display:block;width:2.8%;height:auto;aspect-ratio:1}
+.replica .socket{position:absolute;inset:0;width:100%;height:100%}
+.replica .sequence-led{position:absolute;width:.9%;aspect-ratio:1;border-radius:50%;background:#423c32;box-shadow:inset 0 0 1px #bdb9a8;transform:translate(-50%,-50%);pointer-events:none}
+.replica .sequence-led.lit{background:#ffc09c;box-shadow:0 0 3px #ff8a50,0 0 7px #f75720}
+.replica-control:focus-visible{outline:1px solid #f3bb7e;outline-offset:3px}
+.replica-control.jack[aria-pressed=true]{outline:2px solid #f3bb7e;border-radius:50%}
+#leads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.replica-control.printed-key{font:700 .74cqw/1 var(--print);color:#252722;background:linear-gradient(155deg,#d7d4c5,#a09f93);border-radius:2px;border:1px solid #67695e;box-shadow:inset 0 1px #eee9d477,1px 2px 2px #0009;white-space:nowrap;letter-spacing:0}
+.replica-control.printed-key[aria-pressed=true]{background:#c29764}
+.replica-control.triangle-key{clip-path:polygon(0 50%,100% 0,100% 100%)}
+.replica-control.triangle-key.right{clip-path:polygon(100% 50%,0 0,0 100%)}
+.panel-label,.panel-legend,.panel-heading{position:absolute;transform:translate(-50%,-100%);font:700 .99cqw/1.08 var(--print);text-align:center;letter-spacing:.015em;pointer-events:none;text-wrap:balance}
+.panel-label.below{transform:translate(-50%,0);font-size:.82cqw}
+.panel-legend{font-size:.76cqw;line-height:1;color:var(--soft-ink);white-space:nowrap}
+.panel-legend.below{transform:translate(-50%,0)}
+.panel-label.socket-label{font-size:.81cqw;line-height:1;white-space:nowrap;width:auto!important;text-wrap:nowrap}
+.panel-label.socket-label.output{background:var(--ink);color:#222422;padding:1px 3px}
+.panel-heading{font-size:1.05cqw;letter-spacing:.04em}
+.panel-divider{position:absolute;background:var(--rule);height:1px;pointer-events:none}
+.panel-divider.vertical{width:1px;height:88%;top:6%}
+.panel-utilities{position:absolute;left:82%;top:0;width:18%;display:flex;align-items:center;justify-content:space-between;padding:0 3px;font:700 1cqw/1 var(--print)}
+.panel-utilities h2{font:inherit;letter-spacing:.04em}
+.panel-utilities button{border:0;background:none;color:var(--soft-ink);padding:2px 0;font:inherit;text-transform:uppercase}
+.panel-utilities button:disabled{opacity:.5;cursor:default}
+.collection-signature{margin-top:5px}
+.collection-signature .panel-model{font-size:clamp(26px,2.85vw,44px);white-space:nowrap}
+.collection-signature .panel-caption{max-width:170px}
+.collection-signature .lower-mid{left:62%}
+@media(max-width:900px){.instrument-nav{gap:8px 12px}.replica{min-width:760px}}
+@media(max-width:680px){.bench-notes{display:flex;padding-bottom:12px}.bench-notes .shortcuts{display:none}.instrument-nav{margin-left:0;font-size:11px;gap:8px 14px}.panel-scroll{margin-inline:-4px}.collection-signature .panel-caption{font-size:9px;max-width:130px}.collection-signature .panel-model{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.replica .sequence-led.lit{box-shadow:none}}
+.midi-port{position:absolute;width:4.8%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(1px 2px 1px #0008)}
+.midi-port svg{display:block;width:100%;height:100%}
+.collection-signature .panel-model{text-transform:uppercase}
+/* Hardware materials and illumination are independent of selection state. */
+.replica-control.panel-key{aspect-ratio:auto}
+.replica-control.panel-key[aria-pressed=true]{background:linear-gradient(155deg,#64655c,#363831);box-shadow:inset 0 1px #b4b1a180,inset 0 -2px #262823,1px 2px 2px #0009}
+.replica-control.panel-key[data-skin=ivory],.replica-control.printed-key,.replica-control.printed-key[aria-pressed=true]{background:linear-gradient(155deg,#dedbcc,#aaa99c);box-shadow:inset 0 1px #eee9d477,1px 2px 2px #0009}
+.replica-control.printed-key.is-lit{background:linear-gradient(155deg,#f9b6b3,#d17074);color:#342b29;box-shadow:inset 0 1px #fbd6cc,0 0 3px #e5727744}
+.replica-control.round-key,.replica-control.round-key[aria-pressed=true]{background-color:transparent;background-image:var(--atlas,url('assets/hardware.webp'));background-size:800% 400%;background-position:calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 3);box-shadow:none;filter:none}
+.replica-control.round-key[data-skin=black-round],.replica-control.round-key[data-skin=black-round][aria-pressed=true]{background:radial-gradient(circle at 40% 30%,#484b46,#191c18 70%);border:1px solid #0d100d;box-shadow:0 1px 1px #0009,inset 0 1px #74776b55}
+.replica-control:focus-visible{outline:1px solid #dbdccb;filter:none}
+.replica-control.knob:focus-visible .hardware-model{filter:none}
+.replica .sequence-led{background:#3e2927;width:.7%}
+.replica .sequence-led.lit{background:#f36765;box-shadow:0 0 2px #ed393b}
+.replica .sequence-led.lit[data-color=green]{background:#8dde83;box-shadow:0 0 2px #66cc62}
+.panel-print{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:.65;opacity:.8;pointer-events:none}
+.panel-loading{position:absolute;inset:0;display:grid;place-content:center;color:var(--soft-ink);font:500 12px DM,sans-serif;letter-spacing:.04em}
+.panel-loading a{display:none;color:inherit;text-align:center;margin-top:12px}
+html:not(.panel-ready) .replica>:not(.panel-loading){visibility:hidden}
+.panel-ready .panel-loading{display:none}
+.panel-failed .panel-loading span{font-size:0}
+.panel-failed .panel-loading span::after{content:'Panel could not load';font-size:12px}
+.panel-failed .panel-loading a{display:block}

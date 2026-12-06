@@ -1,8 +1,14 @@
-import { drawCap, drawToggle, hardwareReady } from './models.js';
-import { drawLeads } from './cables.js';
-import { patches, sockets } from './patches.js';
+import { mountWorkbench } from './workbench.js?v=20261206d';
+import { createDisplays } from './displays.js?v=20261206d';
+mountWorkbench('dfam', 'Warehouse Pulse', 124);
+const displays = createDisplays();
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=20261206d';
+import { drawLeads } from './cables.js?v=20261206d';
+import { patches, sockets } from './patches.js?v=20261206d';
 
 const $ = (id) => document.getElementById(id);
+const life = new AbortController();
+const signal = life.signal;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const state = structuredClone(patches.warehouse);
 const controls = [];
@@ -82,8 +88,7 @@ async function startAudio() {
         limiter.attack.value = .003;
         limiter.release.value = .09;
         synth.connect(limiter).connect(analyser).connect(audio.destination);
-        samples = new Float32Array(analyser.fftSize);
-        requestAnimationFrame(drawScope);
+        displays.connect(analyser);
       } catch (error) {
         await audio.close();
         audioReady = undefined;
@@ -181,7 +186,7 @@ function knob(key, label, {index, name = label, min = 0, max = 1, accent = false
     dial.setAttribute('aria-valuenow', max === 1 ? Math.round(value * 100) : value);
     dial.setAttribute('aria-valuetext', valueText);
     dial.title = `${name} · ${valueText}`;
-    if (key === 'tempo') drawTempo(value);
+    if (key === 'tempo') displays.drawTempo(value);
   }
   function set(value) {
     const next = +(Math.round(clamp(value, min, max) / step) * step).toFixed(2);
@@ -436,7 +441,8 @@ $('clear').addEventListener('click', () => {
   Object.keys(routes).forEach((key) => delete routes[key]);
   changePatch();
 });
-new ResizeObserver(() => drawCables()).observe(cableLayer);
+const cableResize = new ResizeObserver(() => drawCables());
+cableResize.observe(cableLayer);
 
 const patchIds = Object.keys(patchBook);
 
@@ -484,7 +490,7 @@ for (const id of ['run', 'trigger', 'advance']) {
 // Buttons activate on Space keyup; swallow it so only Run / Stop responds.
 document.addEventListener('keyup', (event) => {
   if (event.code === 'Space' && !event.target.closest('select, input, textarea')) event.preventDefault();
-});
+}, { signal });
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && browsedPatch !== reference) {
     browsedPatch = reference;
@@ -505,108 +511,30 @@ document.addEventListener('keydown', (event) => {
     selectedJack = null;
     renderJacks();
   }
-});
+}, { signal });
 
-const digits = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
-const segments = {
-  a: '4,1 17,1 19,3 17,5 4,5 2,3', b: '18,6 20,4 22,6 22,14 20,16 18,14',
-  c: '18,19 20,17 22,19 22,27 20,29 18,27', d: '4,28 17,28 19,30 17,32 4,32 2,30',
-  e: '0,19 2,17 4,19 4,27 2,29 0,27', f: '0,6 2,4 4,6 4,14 2,16 0,14',
-  g: '4,15 17,15 19,17 17,19 4,19 2,17'
-};
-function drawTempo(value) {
-  $('bpm').value = value;
-  const canvas = $('tempo-display');
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  context.setTransform(2,0,0,2,0,0);
-  context.clearRect(0,0,72,34);
-  const valueText = String(value).padStart(3, ' ');
-  [...valueText].forEach((digit, index) => {
-    for (const [name, pointList] of Object.entries(segments)) {
-      const on = digit !== ' ' && digits[Number(digit)].includes(name);
-      context.fillStyle = on ? '#ff9852' : '#322521';
-      context.shadowColor = '#f5652a';
-      context.shadowBlur = on ? 2.2 : 0;
-      context.beginPath();
-      pointList.split(' ').forEach((point, pointIndex) => {
-        const [x,y] = point.split(',').map(Number);
-        if (pointIndex === 0) context.moveTo(x + index * 25,y + 1);
-        else context.lineTo(x + index * 25,y + 1);
-      });
-      context.closePath();
-      context.fill();
-    }
-  });
-}
-
-const canvas = $('scope');
-const graphics = canvas.getContext('2d');
-let samples;
-function drawScope() {
-  const {width, height} = canvas;
-  graphics.clearRect(0, 0, width, height);
-  graphics.strokeStyle = '#7181713f';
-  graphics.lineWidth = 1;
-  graphics.setLineDash([3,4]);
-  graphics.beginPath();
-  for (let x = width / 10; x < width; x += width / 10) {
-    if (x === width / 2) continue;
-    graphics.moveTo(x, 0);
-    graphics.lineTo(x, height);
-  }
-  for (let y = height / 6; y < height - 1; y += height / 6) {
-    if (Math.abs(y - height / 2) < 1) continue;
-    graphics.moveTo(0, y);
-    graphics.lineTo(width, y);
-  }
-  graphics.stroke();
-  graphics.setLineDash([]);
-  graphics.strokeStyle = '#84988663';
-  graphics.beginPath();
-  graphics.moveTo(width / 2,0);
-  graphics.lineTo(width / 2,height);
-  graphics.moveTo(0,height / 2);
-  graphics.lineTo(width,height / 2);
-  for (let x = width / 50; x < width; x += width / 50) {
-    graphics.moveTo(x,height / 2 - 3);
-    graphics.lineTo(x,height / 2 + 3);
-  }
-  graphics.stroke();
-  if (samples) {
-    analyser.getFloatTimeDomainData(samples);
-    let peak = 0;
-    for (let i = 0; i < samples.length; i += 8) peak = Math.max(peak, Math.abs(samples[i]));
-    $('signal-light').style.setProperty('--signal', Math.min(1, peak * 4));
-  }
-  let offset = 0;
-  if (samples) {
-    while (offset < 470 && !(samples[offset] < 0 && samples[offset + 1] >= 0)) offset++;
-  }
-  graphics.beginPath();
-  graphics.strokeStyle = '#bbd5b1';
-  graphics.lineWidth = 1.55;
-  graphics.shadowBlur = 4;
-  graphics.shadowColor = '#83b181';
-  for (let x = 0; x < width; x++) {
-    const value = samples ? samples[offset + x * 2] : 0;
-    const y = height / 2 - value * height * .74;
-    if (x === 0) graphics.moveTo(x, y);
-    else graphics.lineTo(x, y);
-  }
-  graphics.stroke();
-  graphics.shadowBlur = 0;
-  if (samples) requestAnimationFrame(drawScope);
-}
 
 loadPatch();
 setStep(0);
-drawScope();
 
 // Repaint once the offline product renders have decoded. DOM controls also
 // work during loading and retain their CSS fallback if the asset is missing.
 hardwareReady.then(() => {
+  if (signal.aborted) return;
   document.documentElement.classList.add('hardware-loaded');
   controlModels.forEach(render => render());
   drawCables();
 }).catch(() => {});
+
+function unmount() {
+  if (signal.aborted) return;
+  life.abort();
+  modelResize.disconnect();
+  cableResize.disconnect();
+  cancelAnimationFrame(cableFrame);
+  displays.dispose();
+  if (synth) synth.port.onmessage = null;
+  audio?.close();
+}
+window.addEventListener('pagehide', unmount, { signal });
+window.addEventListener('instrument:unmount', unmount, { signal });

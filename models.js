@@ -169,12 +169,12 @@ function inlay(ctx, size, angle, trim) {
   ctx.restore();
 }
 
-export function drawCap(canvas, angle, kind) {
+export function drawCap(canvas, angle, kind, showScale = true) {
   const size = canvas.clientWidth;
   const ctx = surface(canvas, size);
   if (!ctx || !loaded) return false;
   const trim = kind === 'trim';
-  if (!trim) scale(ctx, size, kind === 'coarse');
+  if (!trim && showScale) scale(ctx, size, kind === 'coarse');
   const phases = trim ? 4 : 8;
   const interval = trim ? 15 : 45;
   const frame = Math.round(angle / interval * phases);

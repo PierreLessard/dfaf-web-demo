@@ -21,3 +21,21 @@ Open http://localhost:8000 and press **Run**. The demo uses native browser modul
 The browser engine models the two oscillators, FM, hard sync, three velocity-sensitive envelopes, resonant filtering and internal patching. It uses a practical 10–360 BPM range on the panel, with additional modulation through the Tempo input. The sound is a digital approximation, and the patch sockets route signals within the browser.
 
 Surface maps from [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) by Poly Haven, [Wood 066](https://ambientcg.com/view?id=Wood066) and [Metal 012](https://ambientcg.com/view?id=Metal012) by ambientCG, all CC0.
+
+## Desktop collection
+
+The instrument navigation now includes **Mother-32**, **Subharmonicon**, and **Labyrinth**. Open `collection.html?model=mother`, `collection.html?model=sub`, or `collection.html?model=lab` on the same local server. Each has a separate panel map and audio architecture, three starting patches, keyboard-accessible controls, and internal patching. On narrow screens, scroll the panel horizontally to retain the hardware arrangement.
+
+Original manual links, panel page references, extraction instructions, and emulation limits are documented in [MANUALS.md](MANUALS.md). Audio starts only after a Play or Trigger gesture. Headphones or speakers are required; no hardware MIDI connection is needed.
+
+Run the dependency-free engine checks with:
+
+```sh
+node scripts/test-collection.mjs
+```
+
+All four instruments share the DFAM-style starting-patch LCD, live scope, tempo display and minimal exterior. See [UI_REVIEW.md](UI_REVIEW.md) for the comparison, corrected regressions and verification limits.
+
+## Fidelity checks
+
+The additional demos use the fictional names Father-32, Undertone, and Wanderer. See [FIDELITY.md](FIDELITY.md) for the reference-driven audit and sound-calibration limits. Run `node scripts/test-collection.mjs` and `node scripts/audio-reference-check.mjs /tmp/moog-audio` for integration checks and reproducible audio measurements.
