@@ -35,7 +35,7 @@ $('scope-state').textContent='LOADING';
 addPanelGeometry($('panel'),model,config.top);
 const displays=createDisplays({autoScale:true});
 $('model-name').textContent=config.name;
-document.title=`${config.name} — Desktop Workshop`;$('panel').setAttribute('aria-label',`${config.name} synthesizer`);
+$('panel').setAttribute('aria-label',`${config.name} synthesizer`);
 $('signature-name').textContent=config.name;
 $('signature-caption').textContent=model==='sub'?'Semi-modular analog polyrhythmic synthesizer':model==='lab'?'Parallel generative analog synthesizer':'Semi-modular analog synthesizer';
 const utility=document.createElement('div');utility.className='panel-utilities';utility.innerHTML='<h2>In / <span>Out</span></h2>';$('panel').append(utility);
