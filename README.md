@@ -1,6 +1,8 @@
-# DFAF Percussion Workshop
+# Synth
 
-DFAF, the Drummer From Another Father: https://dfaf.plessard.dev/
+Browser-playable synthesizers, live at https://synth.plessard.dev/
+
+The collection opens with DFAF, the Drummer From Another Father.
 
 <img width="1462" height="752" alt="image" src="https://github.com/user-attachments/assets/c346f8be-d3e7-4b16-b7ab-5ced8963778d" />
 
