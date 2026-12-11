@@ -29,19 +29,24 @@ class DesktopVoice extends AudioWorkletProcessor {
  constructor({processorOptions}){
   super();this.model=processorOptions.model;this.rate=sampleRate*2;
   this.s={};this.smooth={};this.keys=[];this.routes={};this.last={};this.previous={};
+  this.lfoLightSum=0;this.lfoLightSamples=0;
   this.phases=new Float64Array(8);this.filters=new Float64Array(4);this.svf=new Float64Array(2);
   this.envelopes=[new Envelope(),new Envelope()];this.steps=[0,0];this.length=[8,8];
-  this.running=false;this.clock=0;this.tick=0;this.note=0;this.octave=0;this.motherStep=0;this.sequenceLength=32;
-  this.notes=Array.from({length:32},(_,i)=>[0,0,7,10,12,7,3,5][i%8]);
+  this.running=false;this.clock=0;this.tick=0;this.note=0;this.octave=0;this.motherStep=0;this.motherPage=0;this.sequenceLength=32;
   this.gateTime=0;this.pulses=[0,0];this.masterPulse=0;this.pitch=130.8128;this.seed=73013;
   this.noiseLow=0;this.dcIn=0;this.dcOut=0;this.level=0;this.seqCV=[0,0];this.chainStep=0;
   this.resetSequences();this.saveBuffer();
   this.port.onmessage=({data})=>this.message(data);
  }
  random(){this.seed=(Math.imul(this.seed,1664525)+1013904223)>>>0;return this.seed/4294967296;}
- resetSequences(){
-  this.steps=[0,0];this.displaySteps=[0,0];this.motherStep=0;this.chainStep=0;this.tick=0;this.clock=0;
-  this.bits=[[1,0,1,1,0,1,0,1],[1,0,0,1,0,1,1,0]];
+ resetSequences(sequence={}){
+  const notes=sequence.notes??[0,0,7,10,12,7,3,5];
+  this.notes=Array.from({length:32},(_,i)=>notes[i%notes.length]);
+  this.note=notes[0];
+  this.sequenceLength=32;
+  this.steps=[0,0];this.displaySteps=[0,0];this.motherStep=0;this.motherPage=0;this.chainStep=0;this.tick=0;this.clock=0;
+  const bits=sequence.bits??[[1,0,1,1,0,1,0,1],[1,0,0,1,0,1,1,0]];
+  this.bits=bits.map(lane=>lane.slice());
   this.voltages=[[0,0,7/12,-5/12,0,1,0,3/12],[0,0,0,-1,0,5/12,7/12,0]];
   this.length=[8,8];this.seqCV=[0,0];
  }
@@ -53,8 +58,8 @@ class DesktopVoice extends AudioWorkletProcessor {
   }else if(d.type==='run'){this.running=true;this.clock=0;this.report();}
   else if(d.type==='stop'){this.running=false;this.gateTime=0;this.report();}
   else if(d.type==='trigger'){this.trigger();this.report();}
-  else if(d.type==='reset'){this.steps=[0,0];this.displaySteps=[0,0];this.motherStep=0;this.chainStep=0;this.tick=0;this.seqCV=[0,0];this.report();}
-  else if(d.type==='resetPatch'){this.resetSequences();this.envelopes.forEach(e=>{e.value=0;e.stage=0;});this.report();}
+  else if(d.type==='reset'){this.steps=[0,0];this.displaySteps=[0,0];this.motherStep=0;this.motherPage=0;this.chainStep=0;this.tick=0;this.seqCV=[0,0];this.report();}
+  else if(d.type==='resetPatch'){this.resetSequences(d.sequence);this.saveBuffer();this.envelopes.forEach(e=>{e.value=0;e.stage=0;});this.report();}
   else if(d.type==='advance'){if(!this.running)this.advance(false);}
   else if(d.type==='note'){this.note=d.note;if(this.s.shift)this.notes[(this.bank||0)*8+this.steps[0]]=d.note;this.gateTime=this.rate*.25;this.trigger();}
   else if(d.type==='octave')this.octave=d.octave;
@@ -70,7 +75,7 @@ class DesktopVoice extends AudioWorkletProcessor {
    this.report();
   }
  }
- report(){this.port.postMessage({steps:(this.model==='lab'?this.displaySteps:this.steps).slice(),bits:this.bits.map(a=>a.slice()),length:this.length.slice(),running:this.running,chain:this.s.chain||0});}
+ report(){this.port.postMessage({steps:(this.model==='lab'?this.displaySteps:this.steps).slice(),bits:this.bits.map(a=>a.slice()),length:this.length.slice(),running:this.running,chain:this.s.chain||0,page:this.motherPage});}
  flip(lane,index){this.bits[lane][index]=1-this.bits[lane][index];if(this.bits[lane][index])this.voltages[lane][index]=this.random()*10-5;}
  trigger(velocity=1){
   if(velocity<=0)return;
@@ -112,7 +117,7 @@ class DesktopVoice extends AudioWorkletProcessor {
    return;
   }else{
    if(!this.s.hold&&!this.input('HOLD')){
-    this.steps[0]=this.motherStep%8;this.note=this.notes[this.motherStep];this.motherStep=(this.motherStep+1)%this.sequenceLength;
+    this.steps[0]=this.motherStep%8;this.motherPage=Math.floor(this.motherStep/8);this.note=this.notes[this.motherStep];this.motherStep=(this.motherStep+1)%this.sequenceLength;
     if(play){this.gateTime=this.rate*60/this.tempo()*.45;this.trigger();}
    }
   }
@@ -165,7 +170,7 @@ class DesktopVoice extends AudioWorkletProcessor {
     const tempo=clamp(this.tempo()*Math.pow(2,this.input('TEMPO')),10,3000);
     const ext=this.routes['in:CLOCK'];
     if(this.edge('PLAY')||this.edge('RUN/STOP')){this.running=!this.running;this.report();}
-    if(this.edge('RESET')){this.steps=[0,0];this.displaySteps=[0,0];this.motherStep=0;this.chainStep=0;this.tick=0;this.report();}
+    if(this.edge('RESET')){this.steps=[0,0];this.displaySteps=[0,0];this.motherStep=0;this.motherPage=0;this.chainStep=0;this.tick=0;this.report();}
     if(this.running&&!ext){this.clock--;if(this.clock<=0){this.clock+=this.rate*60/tempo;this.advance(true);}}
     if(this.edge('CLOCK'))this.advance(true);
     if(this.model==='lab'){
@@ -182,39 +187,46 @@ class DesktopVoice extends AudioWorkletProcessor {
     const hold=sub?s.eg===2:!lab&&s.sustain&&this.gateTime>0;
     const eg1=this.envelopes[0].step(this.rate,attack0,decay0,hold),eg2=this.envelopes[1].step(this.rate,attack1,decay1,hold);
     const white=this.random()*2-1;let signal=0,filtered=0,amp=eg2,lfo=0;
-    let cutoff=20*Math.pow(1000,p('cutoff')),res=clamp(p('resonance')+this.input('VCF RES.')/5);
+    let cutoff=20*Math.pow(1000,p('cutoff')),res=clamp(p('resonance')+this.input('VCF RES.')/10);
     if(this.model==='mother'){
      lfo=this.osc(6,.1*Math.pow(6000,clamp(p('lfo')+this.input('LFO RATE')/5)),s.lfoWave?1:3);
+     this.lfoLightSum+=Math.max(0,lfo);
+     this.lfoLightSamples++;
      const mod=(s.oscSource?this.input('VCO MOD',eg1*5)/5:lfo)*p('oscMod');
      const target=130.81278265*Math.pow(2,(p('frequency')-.5)*2+(this.note+this.octave*12)/12+this.input('VCO 1V/OCT')+(s.oscDest?0:mod*2));
      this.pitch+=(target-this.pitch)/(1+p('glide')*this.rate*.3);
      const pulse=clamp(p('pulse')+(s.oscDest?mod*.5:0)),hz=this.pitch+this.input('VCO LIN FM')*100;
      const oscillator=this.osc(0,hz,s.wave,pulse),phase=this.phases[0],dt=Math.max(1e-8,Math.abs(hz/this.rate));
-     const mix=clamp(p('mix')+this.input('MIX CV')/5);
+     const mix=clamp(p('mix')+this.input('MIX CV')/10);
      signal=oscillator*(1-mix)+this.input('EXT. AUDIO',white*5)/5*mix;
      const filterMod=(s.filterSource?eg1:lfo)*p('filterMod')*(s.polarity?-1:1);
-     cutoff*=Math.pow(2,filterMod*5+this.input('VCF CUTOFF'));
-     amp=s.vca?1:clamp(eg2+this.input('VCA CV')/5);
+     cutoff*=Math.pow(2,filterMod*5)*Math.pow(1000,this.input('VCF CUTOFF')/10);
+     amp=s.vca?clamp(1+this.input('VCA CV')/5):clamp(eg2+this.input('VCA CV')/8);
      filtered=this.ladder(signal,clamp(cutoff,20,this.rate*.2),res,!!s.filterType);
-     Object.assign(this.last,{'VCO SAW':(2*phase-1-blep(phase,dt))*5,'VCO PULSE':((phase<pulse?1:-1)+blep(phase,dt)-blep((phase+1-pulse)%1,dt))*5,'LFO TRI':(1-4*Math.abs(this.phases[6]-.5))*5,'LFO SQ':(this.phases[6]<.5?1:-1)*5,KB:(this.note+this.octave*12)/12,ASSIGN:this.note/12,'VC MIX':this.input('MIX 1',-5)*(1-clamp(p('vcMix')+this.input('VC MIX CTRL')/5))+this.input('MIX 2',5)*clamp(p('vcMix')+this.input('VC MIX CTRL')/5),'MULT 1':this.input('MULT'),'MULT 2':this.input('MULT')});
+     Object.assign(this.last,{'VCO SAW':(2*phase-1-blep(phase,dt))*5,'VCO PULSE':((phase<pulse?1:-1)+blep(phase,dt)-blep((phase+1-pulse)%1,dt))*5,'LFO TRI':(1-4*Math.abs(this.phases[6]-.5))*5,'LFO SQ':(this.phases[6]<.5?1:-1)*5,KB:(this.note+this.octave*12)/12,ASSIGN:this.note/12,'VC MIX':this.input('MIX 1')*(1-clamp(p('vcMix')+this.input('VC MIX CTRL')/10))+this.input('MIX 2',5)*clamp(p('vcMix')+this.input('VC MIX CTRL')/10),'MULT 1':this.input('MULT'),'MULT 2':this.input('MULT')});
     }else if(sub){
+     const pitchCV=this.input('VCO 1');
      for(let lane=0;lane<2;lane++){
       const mode=s.quantize??0,seq=(p(`seq${lane}_${this.steps[lane]}`)-.5)*[120,48,24][s.range??2];
-      const base=48*p('freq'+lane),vcoPitch=base+(s[`pitchAssign${lane}_0`]?seq:0)+this.input('VCO '+(lane+1))*12;
-      const hz=261.6255653*Math.pow(2,quantize(vcoPitch,mode)/12),wave=s['wave'+lane]??0;
+      const base=quantize(48*p('freq'+lane),mode);
+      const sequencePitch=s[`pitchAssign${lane}_0`]?quantize(seq,mode):0;
+      const externalPitch=lane===0?pitchCV:this.input('VCO 2',pitchCV);
+      const hz=261.6255653*Math.pow(2,(base+sequencePitch)/12+externalPitch);
+      const wave=s['wave'+lane]??0,pwmName=`VCO ${lane+1} PWM`;
+      const externalPWM=clamp(.5+this.input(pwmName)/10,.01,.99);
       const subs=[];
       for(let i=0;i<2;i++){
        const offset=s[`pitchAssign${lane}_${i+1}`]?seq/120:0;
        const div=this.divisor(`div${lane}_${i}`,offset+this.input(`VCO ${lane+1} SUB`)/5);
-       const tone=this.osc(lane*3+i+1,hz/div,wave===1?1:0);subs.push(tone);signal+=tone*p(`sublevel${lane}_${i}`)*.32;
+       const tone=this.osc(lane*3+i+1,hz/div,wave===1?1:0,externalPWM);subs.push(tone);signal+=tone*p(`sublevel${lane}_${i}`)*.32;
        this.last[`VCO ${lane+1} SUB ${i+1}`]=tone*5;
       }
-      const duty=clamp(.5+this.input(`VCO ${lane+1} PWM`,wave===2?subs[0]*2.5:0)/10,.01,.99);
+      const duty=wave===2&&!this.routes['in:'+pwmName]?clamp(.5+subs[lane]*.5,.01,.99):externalPWM;
       const main=this.osc(lane*3,hz,wave===0?0:1,duty);signal+=main*p('level'+lane)*.32;
       this.last['VCO '+(lane+1)]=main*5;this.last['SEQ '+(lane+1)]=quantize(seq,mode)/12;this.last[`SEQ ${lane+1} CLK`]=this.pulses[lane]>0?5:0;
      }
      cutoff*=Math.pow(2,eg1*(2*p('filterMod')-1)*5+this.input('CUTOFF'));
-     filtered=this.ladder(signal,clamp(cutoff,20,this.rate*.2),res);amp=clamp(eg2+this.input('VCA')/5);
+     filtered=this.ladder(signal,clamp(cutoff,20,this.rate*.2),res);amp=clamp(eg2+this.input('VCA')/8);
     }else{
      if(this.edge('M VCO SYNC'))this.phases[1]=0;
      const modHz=.01*Math.pow(130000,p('modFrequency'))*Math.pow(2,this.seqCV[1]*p('seqAmt1')+eg1*(2*p('modEnv')-1)*4+this.input('M VCO 1V/OCT'));
@@ -224,7 +236,11 @@ class DesktopVoice extends AudioWorkletProcessor {
      const osc=this.osc(0,fundamental+mod*fundamental*p('fm')*8,2);
      const noiseCut=100*Math.pow(100,p('noiseTone'));this.noiseLow+=(1-Math.exp(-TAU*noiseCut/this.rate))*(white-this.noiseLow);
      const tone=p('noiseTone'),noise=tone<.5?this.noiseLow*(1-tone*2)+white*tone*2:white-this.noiseLow*(tone*2-1);
-     const channel=(x,level)=>level<=.5?x*level*2:Math.tanh(x*(1+(level-.5)*6));
+     const channel=(x,level)=>{
+      const drive=x*level*2;
+      const saturation=clamp((level-.5)*2);
+      return drive+(Math.tanh(drive*1.8)-drive)*saturation;
+     };
      signal=channel(osc,p('oscLevel'))+channel(mod,p('modLevel'))+osc*mod*p('ring')+channel(noise,p('noise'));
      // U MIX is a separate patchbay utility. It is not normalled into this mixer.
      const foldAmount=clamp(p('fold')+this.input('FOLD',eg1*5)/5*(2*p('foldEnv')-1)+this.seqCV[0]*p('foldSeq')/5);
@@ -235,18 +251,25 @@ class DesktopVoice extends AudioWorkletProcessor {
      if(s.order===2){filterOut=this.stateVariable(this.input('VCF IN',signal*5)/5,cutoff,res,p('filterType'));folded=this.fold(this.input('VCW IN',filterOut*5)/5,foldAmount,bias);}
      else {folded=this.fold(this.input('VCW IN',signal*5)/5,foldAmount,bias);filterOut=this.stateVariable(this.input('VCF IN',(s.order===0?folded:signal)*5)/5,cutoff,res,p('filterType'));}
      const blend=clamp(p('blend')+this.input('BLEND')/5);
-     const foldAmp=clamp(this.input('VCW VCA CV',eg2*5)/5),filterAmp=clamp(this.input('VCF VCA CV',eg2*5)/5);
+     const foldAmp=clamp(this.input('VCW VCA CV',eg2*8)/8),filterAmp=clamp(this.input('VCF VCA CV',eg2*8)/8);
      filtered=folded*foldAmp*(1-blend)+filterOut*filterAmp*blend;amp=1;
      Object.assign(this.last,{'M VCO':mod*5,MIXER:signal*5,NOISE:noise*5,'U MIX 1+2':this.input('U MIX 1 (RING)',osc*mod*5)*p('uMix')+this.input('U MIX 2'),'SEQ1 CV':this.seqCV[0],'SEQ2 CV':this.seqCV[1],'SEQ1 TRIG':this.pulses[0]>0?5:0,'SEQ2 TRIG':this.pulses[1]>0?5:0});
     }
-    const raw=filtered*amp*p('volume')*.38;
+    const voice=filtered*amp;
+    const volume=p('volume');
+    const raw=voice*volume*.38;
     // DC block prevents asymmetric folds and pulse widths moving the output cone.
     const dc=raw-this.dcIn+.99935*this.dcOut;this.dcIn=raw;this.dcOut=dc;
     const sample=clamp(dc,-1,1);sum+=Number.isFinite(sample)?sample:0;
-    Object.assign(this.last,{VCA:sample*5,VCF:filtered*5,EG:eg1*5,EG1:eg1*5,EG2:eg2*5,'VCA EG':eg2*5,'VCF EG':eg1*5,CLOCK:this.masterPulse>0?5:0,TRIGGER:this.masterPulse>0?5:0,GATE:this.gateTime>0?5:0});
+    Object.assign(this.last,{VCA:clamp(voice*(sub?1:volume),-1,1)*5,VCF:filtered*5,EG:eg1*8,EG1:eg1*8,EG2:eg2*8,'VCA EG':eg2*8,'VCF EG':eg1*8,CLOCK:this.masterPulse>0?5:0,TRIGGER:this.masterPulse>0?5:0,GATE:this.gateTime>0?5:0});
     if(!lab)this.last.NOISE=white*5;
    }
    out[n]=sum*.5;
+  }
+  if(this.lfoLightSamples>=this.rate/30){
+   this.port.postMessage({lfoLevel:this.lfoLightSum/this.lfoLightSamples});
+   this.lfoLightSum=0;
+   this.lfoLightSamples=0;
   }
   return true;
  }

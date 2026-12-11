@@ -30,6 +30,34 @@ check('Sub-divider and rhythm directions match clockwise unison',()=>{const v=cr
 check('Undertone main oscillator spans C4 through C8',()=>{for(const [setting,hz] of [[0,261.6255653],[1,4186.009]]){const v=create('sub',{freq0:setting,quantize:4});render(v,.05);const a=new Float32Array(9600);for(let i=0;i<a.length;i++){v.process([],[[new Float32Array(1)]]);a[i]=v.last['VCO 1'];}const actual=frequency(a);assert.ok(Math.abs(actual/hz-1)<.005);}return {lowHz:261.6255653,highHz:4186.009};});
 check('Father tuning knob spans two octaves, not eight',()=>{const v=create('mother',{frequency:0,oscMod:0});render(v,.1);const low=v.pitch;v.message({type:'settings',state:{...v.s,frequency:1},routes:{}});render(v,.2);assert.ok(Math.abs(v.pitch/low-4)<.01);return {ratio:v.pitch/low};});
 check('Wanderer LP and BP endpoints reject the expected bands',()=>{function response(hz,mode){const v=create('lab');let sum=0;for(let i=0;i<48000;i++){const y=v.stateVariable(Math.sin(2*Math.PI*hz*i/v.rate),1000,.1,mode);if(i>24000)sum+=y*y;}return Math.sqrt(sum/23999);}const lpLow=response(100,0),lpHigh=response(10000,0),bpLow=response(30,1),bpCenter=response(1000,1);assert.ok(lpLow>lpHigh*20);assert.ok(bpCenter>bpLow*10);return {lpLow,lpHigh,bpLow,bpCenter};});
+check('Father utility mixer rests at zero volts with MIX 1 selected',()=>{
+ const v=create('mother',{vcMix:0});
+ render(v,.02);
+ assert.equal(v.last['VC MIX'],0);
+ return {restingVolts:v.last['VC MIX']};
+});
+check('Undertone normalled pitch CV tracks continuously across both oscillators',()=>{
+ const hz=(lane,volts,separate=false)=>{
+  const routes={'in:VCO 1':'out:CV'};
+  if(separate)routes['in:VCO 2']='out:ZERO';
+  const v=create('sub',{freq0:0,freq1:0,pitchAssign0_0:0,pitchAssign1_0:0},routes);
+  v.last.CV=volts;
+  const samples=new Float32Array(9600),block=new Float32Array(1);
+  for(let i=0;i<samples.length;i++){v.process([],[[block]]);samples[i]=v.last['VCO '+(lane+1)];}
+  return frequency(samples);
+ };
+ const target=261.6255653*2**.17;
+ const first=hz(0,.17),normalled=hz(1,.17),patched=hz(1,.17,true);
+ assert.ok(Math.abs(first-target)<.2&&Math.abs(normalled-target)<.2&&Math.abs(patched-261.6255653)<.2);
+ return {first,normalled,patched};
+});
+check('Undertone volume attenuates listening output while the VCA jack stays live',()=>{
+ const v=create('sub',{volume:0,cutoff:.9});
+ v.trigger();
+ assert.equal(rms(render(v,.025)),0);
+ assert.ok(Math.abs(v.last.VCA)>.01);
+ return {patchOutputVolts:v.last.VCA};
+});
 function wav(path,samples){const b=Buffer.alloc(44+samples.length*2);b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(48000,24);b.writeUInt32LE(96000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(samples.length*2,40);samples.forEach((x,i)=>b.writeInt16LE(Math.round(Math.max(-1,Math.min(1,x))*32767),44+i*2));writeFileSync(path,b);}
 const directory=process.argv[2];
 if(directory){mkdirSync(directory,{recursive:true});for(const model of ['mother','sub','lab']){const v=create(model);v.message({type:'run'});const a=render(v,6);checks.push({name:instruments[model].name+' default render',rms:rms(a),peak:peak(a)});wav(`${directory}/${model}-default.wav`,a);}writeFileSync(`${directory}/measurements.json`,JSON.stringify({sampleRate:48000,checks},null,2));}

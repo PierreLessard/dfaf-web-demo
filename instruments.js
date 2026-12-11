@@ -4,7 +4,7 @@ import { identities } from './identity.js?v=20261206d';
 const k=(id,label,x,y,size=60,value=.5,kind='knob')=>({id,label,x,y,size,value,kind,type:'knob'});
 const s=(id,label,x,y,options,value=0)=>({id,label,x,y,size:22,options,value,type:'switch'});
 const b=(id,label,x,y,size=21)=>({id,label,x,y,size,type:'button'});
-const mother=[k('frequency','Frequency',132,174,65,.45,'coarse'),k('pulse','Pulse width',280,174,65),k('mix','Mix',354,174,61,.08),k('cutoff','Cutoff',443,174,65,.65),k('resonance','Resonance',533,174,65,.25),k('volume','Volume',650,174,65,.65),k('glide','Glide',132,249,61,.05),k('oscMod','VCO modulation amount',280,249,61,.08),k('filterMod','VCF modulation amount',575,249,61,.45),k('tempo','Tempo / gate length',181,323,65,.42,'coarse'),k('lfo','LFO rate',280,323,65,.3,'coarse'),k('attack','Attack',428,323,65,.01),k('decay','Decay',575,323,65,.35),k('vcMix','VC mix',650,323,65),s('wave','VCO wave',206,175,['Saw','Pulse']),s('vca','VCA mode',594,175,['EG','On']),s('oscSource','VCO modulation source',206,249,['LFO','EG']),s('oscDest','VCO modulation destination',354,249,['Frequency','Pulse width']),s('filterType','VCF mode',428,249,['Low pass','High pass']),s('filterSource','VCF modulation source',502,249,['LFO','EG'],1),s('polarity','VCF modulation polarity',650,249,['Positive','Negative']),s('lfoWave','LFO wave',354,323,['Triangle','Square']),s('sustain','Sustain',502,323,['Off','On']),b('hold','Hold / rest',179,374),b('reset','Reset / accent',179,405),b('shift','Shift',216,405),b('pattern','Pattern',255,374),b('run','Run / stop',255,405),b('octDown','Octave down',302,405,28),b('octUp','Octave up',344,405,28)];
+const mother=[k('frequency','Frequency',132,174,65,.45,'coarse'),k('pulse','Pulse width',280,174,65,.5,'coarse'),k('mix','Mix',354,174,61,.08),k('cutoff','Cutoff',443,174,65,.65),k('resonance','Resonance',533,174,65,.25),k('volume','Volume',650,174,65,.65),k('glide','Glide',132,249,61,.05),k('oscMod','VCO modulation amount',280,249,61,.08),k('filterMod','VCF modulation amount',575,249,61,.45),k('tempo','Tempo / gate length',181,323,65,.42,'coarse'),k('lfo','LFO rate',280,323,65,.3,'coarse'),k('attack','Attack',428,323,65,.01),k('decay','Decay',575,323,65,.35),k('vcMix','VC mix',650,323,65),s('wave','VCO wave',206,175,['Saw','Pulse']),s('vca','VCA mode',594,175,['EG','On']),s('oscSource','VCO modulation source',206,249,['LFO','EG']),s('oscDest','VCO modulation destination',354,249,['Frequency','Pulse width']),s('filterType','VCF mode',428,249,['Low pass','High pass']),s('filterSource','VCF modulation source',502,249,['LFO','EG'],1),s('polarity','VCF modulation polarity',650,249,['Positive','Negative']),s('lfoWave','LFO wave',354,323,['Triangle','Square']),s('sustain','Sustain',502,323,['Off','On']),b('hold','Hold / rest',179,374),b('reset','Reset / accent',179,405),b('shift','Shift',216,405),b('pattern','Pattern',255,374),b('run','Run / stop',255,405),b('octDown','Octave down',302,405,28),b('octUp','Octave up',344,405,28)];
 for(let i=0;i<8;i++)mother.push(b('note'+i,['C','D','E','F','G','A','B','C octave'][i],394+i*38.2,405));
 for(let i=0;i<5;i++)mother.push(b('bank'+i,['Steps 1–8','Steps 9–16','Steps 17–24','Steps 25–32','Set end','Step edit'][i],[413,451,527,566,604,662][i],374,18));
 const sub=[];
@@ -26,16 +26,20 @@ export const instruments={
 // Hardware dimensions in the manual coordinate space. Do not apply one scale to
 // every control: keys, transport caps, trimmers and large dials differ physically.
 export function hardwareSpec(model,c){
+ if(model==='sub'&&c.id.startsWith('div'))return {width:49,height:49,skin:c.kind};
  if(c.type==='knob')return {width:c.size*(c.kind==='trim'?1:.9),height:c.size*(c.kind==='trim'?1:.9),skin:c.kind};
  if(c.type==='switch')return {width:25,height:25,skin:'toggle'};
- if(model==='mother')return {width:c.id.startsWith('oct')?25:18,height:c.id.startsWith('oct')?23:16,skin:'ivory'};
+ if(model==='mother'){
+  const octave=c.id.startsWith('oct');
+  return {width:octave?25:19,height:octave?28:18,skin:'ivory'};
+ }
  if(model==='sub'){
-  if(c.id==='run'||c.id==='trigger')return {width:34,height:20,skin:'ivory'};
-  if(c.id.startsWith('assign'))return {width:25,height:16,skin:'ivory'};
+  if(c.id==='run'||c.id==='trigger')return {width:37,height:21,skin:'ivory'};
+  if(c.id.startsWith('assign'))return {width:28,height:16,skin:'ivory'};
   if(c.id==='range'||c.id==='quantize')return {width:26,height:16,skin:'ivory'};
   return {width:21,height:20,skin:'ivory'};
  }
- return {width:c.id==='run'||c.id==='trigger'?27:10,height:c.id==='run'||c.id==='trigger'?27:10,skin:c.id==='run'?'red':c.id==='trigger'?'ivory-round':'black-round'};
+ return {width:c.id==='run'||c.id==='trigger'?24:9,height:c.id==='run'||c.id==='trigger'?24:9,skin:c.id==='run'?'red':c.id==='trigger'?'ivory-round':c.id.startsWith('length')?'cyan':c.id.startsWith('rotate')?'coral':c.id.startsWith('flip')?'mint':'black-round'};
 }
 export const switchOrder={mother:{wave:[1,0],vca:[1,0],oscSource:[1,0],oscDest:[1,0],filterType:[1,0],filterSource:[1,0],polarity:[0,1],lfoWave:[1,0],sustain:[1,0]},sub:{wave0:[1,2,0],wave1:[1,2,0]},lab:{order:[0,1,2]}};
 const startingValues={

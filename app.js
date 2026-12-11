@@ -4,7 +4,7 @@ mountWorkbench('dfam', 'Warehouse Pulse', 124);
 const displays = createDisplays();
 import { drawCap, drawToggle, hardwareReady } from './models.js?v=20261206d';
 import { drawLeads } from './cables.js?v=20261206d';
-import { patches, sockets } from './patches.js?v=20261206d';
+import { patches, sockets } from './patches.js?v=20261211j';
 
 const $ = (id) => document.getElementById(id);
 const life = new AbortController();
@@ -21,7 +21,11 @@ const patchBook = {
   warehouse: {name:'Warehouse Pulse', description:'Deep kicks with a pitch-driven filter.', cables:{filterIn:'pitch'}},
   metal: {name:'Metal Works', description:'Ringing hits and hard-edged FM.', cables:{filterIn:'osc2'}},
   hats: {name:'Dust Hats', description:'Short bursts of high-pass noise.', cables:{}},
-  toms: {name:'Low Orbit', description:'Rounded toms with a falling pitch.', cables:{}}
+  toms: {name:'Low Orbit', description:'Rounded toms with a falling pitch.', cables:{}},
+  subKick: {name:'Sub Kick', description:'Low kicks with short decay and rests.', cables:{}},
+  snare: {name:'Backbeat', description:'Noise-heavy hits with softer ghost notes.', cables:{}},
+  syncopated: {name:'Sync Steps', description:'Hard-synced tones with uneven accents.', cables:{fmIn:'vel'}},
+  brushed: {name:'Brush Taps', description:'Soft attacks and filtered noise.', cables:{filterIn:'vel'}}
 };
 let selectedJack = null;
 let active = 0;

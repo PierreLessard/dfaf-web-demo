@@ -4,61 +4,33 @@
 .instrument-nav a{text-decoration:none;color:var(--soft-ink);text-transform:uppercase;letter-spacing:.06em}
 .instrument-nav a[aria-current=page]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .instrument-nav a:hover{text-decoration:underline}
-.panel-scroll{overflow-x:auto;scrollbar-color:#77776b #252623;padding:0 0 6px;margin:12px 0 0}
+.panel-scroll{overflow-x:auto;scrollbar-color:#77776b #252623;padding:0 0 6px;margin:0}
 .replica{position:relative;aspect-ratio:774/304;min-width:760px;container-type:inline-size;color:var(--ink)}
 .replica-control{position:absolute;transform:translate(-50%,-50%);padding:0;border:0;color:inherit;touch-action:none;background:none}
 .replica-control.knob{width:var(--diameter);height:auto;aspect-ratio:1}
 .replica-control .hardware-model{position:absolute}
 .replica-control.toggle{height:auto;aspect-ratio:1}
-.replica-control.panel-key{border:1px solid #77796e;border-radius:3px;background:linear-gradient(155deg,#64655c,#363831);box-shadow:inset 0 1px #b4b1a180,inset 0 -2px #262823,1px 2px 2px #0009;height:auto;aspect-ratio:1;min-width:0}
-.replica-control.panel-key[aria-pressed=true]{background:#aa7447;box-shadow:inset 0 1px #e3c9a2,1px 2px 2px #0009}
-.replica-control.panel-key:active{filter:brightness(.8)}
-.replica-control.round-key{border:0;border-radius:50%;--col:1;--row:2;background-image:var(--atlas,url('assets/hardware.webp'));background-color:transparent;background-size:800% 400%;background-repeat:no-repeat;background-position:calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 3);box-shadow:none}
-.replica-control.round-key[data-control=run]{--col:0}
-.replica-control.round-key[aria-pressed=true]{filter:brightness(1.15)}
-.replica-control.jack{display:block;width:2.8%;height:auto;aspect-ratio:1}
+.replica-control.jack{display:block;width:3%;height:auto;aspect-ratio:1}
 .replica .socket{position:absolute;inset:0;width:100%;height:100%}
 .replica .sequence-led{position:absolute;width:.9%;aspect-ratio:1;border-radius:50%;background:#423c32;box-shadow:inset 0 0 1px #bdb9a8;transform:translate(-50%,-50%);pointer-events:none}
 .replica .sequence-led.lit{background:#ffc09c;box-shadow:0 0 3px #ff8a50,0 0 7px #f75720}
-.replica-control:focus-visible{outline:1px solid #f3bb7e;outline-offset:3px}
-.replica-control.jack[aria-pressed=true]{outline:2px solid #f3bb7e;border-radius:50%}
 #leads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.replica-control.printed-key{font:700 .74cqw/1 var(--print);color:#252722;background:linear-gradient(155deg,#d7d4c5,#a09f93);border-radius:2px;border:1px solid #67695e;box-shadow:inset 0 1px #eee9d477,1px 2px 2px #0009;white-space:nowrap;letter-spacing:0}
-.replica-control.printed-key[aria-pressed=true]{background:#c29764}
-.replica-control.triangle-key{clip-path:polygon(0 50%,100% 0,100% 100%)}
-.replica-control.triangle-key.right{clip-path:polygon(100% 50%,0 0,0 100%)}
-.panel-label,.panel-legend,.panel-heading{position:absolute;transform:translate(-50%,-100%);font:700 .99cqw/1.08 var(--print);text-align:center;letter-spacing:.015em;pointer-events:none;text-wrap:balance}
+.panel-label,.panel-legend,.panel-heading{position:absolute;transform:translate(-50%,-100%);font:700 .99cqw/1.08 var(--print);text-align:center;letter-spacing:.015em;pointer-events:none;white-space:nowrap}
 .panel-label.below{transform:translate(-50%,0);font-size:.82cqw}
 .panel-legend{font-size:.76cqw;line-height:1;color:var(--soft-ink);white-space:nowrap}
 .panel-legend.below{transform:translate(-50%,0)}
-.panel-label.socket-label{font-size:.81cqw;line-height:1;white-space:nowrap;width:auto!important;text-wrap:nowrap}
+.panel-label.socket-label{font-size:.81cqw;line-height:1;white-space:nowrap;width:auto!important}
 .panel-label.socket-label.output{background:var(--ink);color:#222422;padding:1px 3px}
 .panel-heading{font-size:1.05cqw;letter-spacing:.04em}
-.panel-divider{position:absolute;background:var(--rule);height:1px;pointer-events:none}
-.panel-divider.vertical{width:1px;height:88%;top:6%}
-.panel-utilities{position:absolute;left:82%;top:0;width:18%;display:flex;align-items:center;justify-content:space-between;padding:0 3px;font:700 1cqw/1 var(--print)}
+.panel-utilities{position:absolute;left:81%;top:0;width:19%;display:flex;align-items:center;justify-content:center;font:700 1cqw/1 var(--print)}
 .panel-utilities h2{font:inherit;letter-spacing:.04em}
-.panel-utilities button{border:0;background:none;color:var(--soft-ink);padding:2px 0;font:inherit;text-transform:uppercase}
-.panel-utilities button:disabled{opacity:.5;cursor:default}
-.collection-signature{margin-top:5px}
-.collection-signature .panel-model{font-size:clamp(26px,2.85vw,44px);white-space:nowrap}
-.collection-signature .panel-caption{max-width:170px}
-.collection-signature .lower-mid{left:62%}
 @media(max-width:900px){.instrument-nav{gap:8px 12px}.replica{min-width:760px}}
-@media(max-width:680px){.bench-notes{display:flex;padding-bottom:12px}.bench-notes .shortcuts{display:none}.instrument-nav{margin-left:0;font-size:11px;gap:8px 14px}.panel-scroll{margin-inline:-4px}.collection-signature .panel-caption{font-size:9px;max-width:130px}.collection-signature .panel-model{font-size:26px}}
+@media(max-width:680px){.bench-notes{display:flex;padding-bottom:12px}.bench-notes .shortcuts{display:none}.instrument-nav{margin-left:0;font-size:11px;gap:8px 14px}}
 @media(prefers-reduced-motion:reduce){.replica .sequence-led.lit{box-shadow:none}}
 .midi-port{position:absolute;width:4.8%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(1px 2px 1px #0008)}
 .midi-port svg{display:block;width:100%;height:100%}
-.collection-signature .panel-model{text-transform:uppercase}
+.collection-signature .panel-model{text-transform:uppercase;white-space:nowrap}
 /* Hardware materials and illumination are independent of selection state. */
-.replica-control.panel-key{aspect-ratio:auto}
-.replica-control.panel-key[aria-pressed=true]{background:linear-gradient(155deg,#64655c,#363831);box-shadow:inset 0 1px #b4b1a180,inset 0 -2px #262823,1px 2px 2px #0009}
-.replica-control.panel-key[data-skin=ivory],.replica-control.printed-key,.replica-control.printed-key[aria-pressed=true]{background:linear-gradient(155deg,#dedbcc,#aaa99c);box-shadow:inset 0 1px #eee9d477,1px 2px 2px #0009}
-.replica-control.printed-key.is-lit{background:linear-gradient(155deg,#f9b6b3,#d17074);color:#342b29;box-shadow:inset 0 1px #fbd6cc,0 0 3px #e5727744}
-.replica-control.round-key,.replica-control.round-key[aria-pressed=true]{background-color:transparent;background-image:var(--atlas,url('assets/hardware.webp'));background-size:800% 400%;background-position:calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 3);box-shadow:none;filter:none}
-.replica-control.round-key[data-skin=black-round],.replica-control.round-key[data-skin=black-round][aria-pressed=true]{background:radial-gradient(circle at 40% 30%,#484b46,#191c18 70%);border:1px solid #0d100d;box-shadow:0 1px 1px #0009,inset 0 1px #74776b55}
-.replica-control:focus-visible{outline:1px solid #dbdccb;filter:none}
-.replica-control.knob:focus-visible .hardware-model{filter:none}
 .replica .sequence-led{background:#3e2927;width:.7%}
 .replica .sequence-led.lit{background:#f36765;box-shadow:0 0 2px #ed393b}
 .replica .sequence-led.lit[data-color=green]{background:#8dde83;box-shadow:0 0 2px #66cc62}
@@ -70,3 +42,306 @@ html:not(.panel-ready) .replica>:not(.panel-loading){visibility:hidden}
 .panel-failed .panel-loading span{font-size:0}
 .panel-failed .panel-loading span::after{content:'Panel could not load';font-size:12px}
 .panel-failed .panel-loading a{display:block}
+
+/* Mount the scope in the same top console position as DFAF. */
+.collection-case{grid-template-columns:clamp(10px,1.25vw,20px) minmax(0,1fr) clamp(10px,1.25vw,20px)}
+.instrument.collection-instrument{padding:0 0 8px}
+.collection-instrument .panel-scroll{position:relative;margin:0;padding:10px 12px 0}
+.collection-instrument .panel-scroll:focus-visible{scrollbar-color:var(--ink) #252623}
+.collection-instrument .front-rail{height:8px}
+.console-top.collection-console{margin:0 clamp(12px,2vw,32px);padding:20px 6px 17px}
+.collection-signature{min-width:760px;border:0;margin:0;gap:8px;padding:6px clamp(54px,8vw,110px) 10px}
+.collection-signature .panel-model{font-size:clamp(18px,2.2vw,33px)}
+.collection-signature .panel-caption{font-size:clamp(9px,.85vw,12px);max-width:160px}
+.faceplate-screw{width:1.6%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+.collection-signature .faceplate-screw{top:50%}
+.panel-utilities h2 span{padding:0 2px;background:var(--ink);color:#222422}
+.replica .socket{filter:brightness(1.25)}
+.replica .jack[aria-pressed=true] .socket{filter:brightness(1.65) sepia(.8)}
+.replica .sequence-led{width:.78%;background:#aca9a2;box-shadow:inset 0 0 0 1px #e3e0d255,0 1px 1px #0009}
+.replica .sequence-led.lit{background:#ff7871}
+.replica .sequence-led.lit[data-color=green]{background:#a2f48d}
+.dial-legend{color:var(--ink);font-size:.76cqw}
+/* Cap heights measured from front photos, normalized to the faceplate width. */
+.panel-label.dial-title{font-size:1.30cqw}
+html[data-instrument=mother] .panel-label.dial-title{font-size:1.15cqw}
+html[data-instrument=mother] .panel-label.key-legend{font-size:.87cqw}
+.octave-legend{font-size:.98cqw;color:var(--ink)}
+html[data-instrument=sub] .trim-title{font-size:.91cqw}
+html[data-instrument=lab] .trim-title{font-size:1.08cqw}
+html[data-instrument=lab] .panel-heading{font-size:1.13cqw}
+@media(max-width:680px){
+ .collection-instrument .panel-scroll{padding-inline:8px}
+ .collection-signature .panel-caption{max-width:98px}
+ .console-top.collection-console{padding:14px 1px 12px}
+}
+
+
+/* The mount stays fixed while the cap travels into its recess. */
+.replica-control.panel-key{
+ --cap-top:#d7d4cb;
+ --cap-bottom:#aaa89e;
+ --cap-side:#847f74;
+ --bevel:clamp(1px,.13cqw,2px);
+ border-radius:20%;
+ isolation:isolate;
+}
+.panel-key::before{
+ content:'';
+ position:absolute;
+ inset:calc(-1 * var(--bevel));
+ border-radius:inherit;
+ background:linear-gradient(160deg,#070807 5%,#161715 60%,#4c4c44);
+ box-shadow:inset 0 var(--bevel) var(--bevel) #000e,0 1px 1px #a2a0964a;
+}
+.key-cap{
+ position:absolute;
+ inset:0;
+ display:grid;
+ place-items:center;
+ border-radius:inherit;
+ pointer-events:none;
+ background:
+  radial-gradient(ellipse at 34% 0%,#fff9 0%,#fff0 65%),
+  linear-gradient(162deg,var(--cap-top) 12%,var(--cap-bottom) 92%);
+ box-shadow:inset 0 1px #ffffff8a,inset 0 calc(-1 * var(--bevel)) var(--cap-side),
+  0 var(--bevel) calc(1.5 * var(--bevel)) #000c;
+ transition:transform 65ms ease-out,filter 65ms ease-out,box-shadow 65ms ease-out;
+}
+.panel-key:is(:active,.depressed,.held):not(:disabled) .key-cap{
+ transform:translateY(var(--bevel)) scale(.96);
+ filter:brightness(.84);
+ box-shadow:inset 0 1px #ffffff40,inset 0 -1px var(--cap-side);
+ transition-duration:25ms;
+}
+.replica-control.printed-key{
+ color:#181917;
+ font:700 .81cqw/1 var(--print);
+ letter-spacing:0;
+ white-space:nowrap;
+}
+/* Subharmonicon's square caps have a satin diffuser over the lamp. */
+.replica-control.printed-key{
+ border-radius:17%;
+ --cap-top:#c2c5c3;
+ --cap-bottom:#a7aaa9;
+ --cap-side:#767d7d;
+}
+.printed-key .key-cap{
+ isolation:isolate;
+ border:1px solid #b9bfbb;
+ background:
+  linear-gradient(153deg,#f4f6f24f,transparent 48%),
+  linear-gradient(165deg,var(--cap-top),var(--cap-bottom));
+ box-shadow:inset 0 1px #fbffffaa,inset 0 -2px var(--cap-side),
+  0 .18cqw .2cqw #000c;
+}
+.printed-key .key-cap::before{
+ content:'';
+ position:absolute;
+ inset:1px;
+ z-index:-1;
+ border-radius:inherit;
+ opacity:0;
+ background:
+  radial-gradient(ellipse at 46% 42%,#ffe1db 0%,#ffc1ba 43%,#fb8c8d 76%,#dd5a65 100%);
+ box-shadow:0 0 .31cqw #fa73736e,inset 0 1px 1px #fff0e4b3,inset 0 -1px 1px #a33240ad;
+}
+.printed-key.is-lit .key-cap{border-color:#daa39e}
+.printed-key.is-lit .key-cap::before{opacity:1}
+
+/* A lens retains its reflection in both states. A lit lens also emits light. */
+html[data-instrument=sub] .replica .sequence-led{
+ width:.91%;
+ background:
+  radial-gradient(ellipse at 33% 25%,#fff9 0 13%,transparent 48%),
+  radial-gradient(circle at 53% 54%,#bbb9b2 12%,#9f9e95 61%,#6c6c64 100%);
+ box-shadow:0 0 0 1px #262522,0 1px 1px #0008;
+}
+html[data-instrument=sub] .replica .sequence-led[data-kind=quantize]:not(.lit){
+ background:
+  radial-gradient(ellipse at 33% 25%,#ffe6e59e 0 13%,transparent 48%),
+  radial-gradient(circle at 53% 54%,#c4a9aa 12%,#a08a89 61%,#776866 100%);
+}
+html[data-instrument=sub] .replica .sequence-led.lit{
+ background:
+  radial-gradient(ellipse at 33% 25%,#fff 0 15%,transparent 42%),
+  radial-gradient(circle at 49% 48%,#fff9ec 0 19%,#ffd4c9 42%,#fc7371 67%,#a72a37 100%);
+ box-shadow:0 0 0 1px #ae4247,0 0 .47cqw #fb4749b3,0 0 .83cqw #fa4e503d;
+}
+html[data-instrument=sub] .panel-print{stroke-width:.9;opacity:.9}
+html[data-instrument=sub] .panel-print .tick{stroke-width:.6}
+html[data-instrument=sub] .panel-label.level-title{font-size:1.16cqw}
+.assignment-heading,.oscillator-number{color:var(--ink)}
+
+.octave-key::before,.octave-key .key-cap{
+ background:none;
+ box-shadow:none;
+}
+.octave-key .key-cap svg{display:block;width:100%;height:100%;overflow:visible}
+.octave-key.right svg{transform:scaleX(-1)}
+.octave-key .key-recess{fill:#121311;stroke:#0b0c0a;stroke-width:3;stroke-linejoin:round}
+.octave-key .key-bevel{fill:#8f887b;stroke:#a19b8e;stroke-width:.5}
+.octave-key .key-face{stroke:#e4dfd257;stroke-width:.5}
+.panel-key.octave-key:is(:active,.depressed):not(:disabled) .key-cap{
+ transform:none;filter:none;box-shadow:none;
+}
+.octave-key .octave-cap{
+ transform-origin:center;
+ transition:transform 65ms ease-out,filter 65ms ease-out;
+}
+.octave-key:is(:active,.depressed):not(:disabled) .octave-cap{
+ transform:translateY(1.1px) scale(.94);
+ filter:brightness(.84);
+}
+.replica-control.round-key{border-radius:50%}
+/* Use rendered caps and bushings for every Labyrinth push button. */
+.round-key[data-skin=red]{--frame:0;--pressed-frame:5}
+.round-key[data-skin=ivory-round]{--frame:1;--pressed-frame:6}
+.round-key[data-skin=black-round]{--frame:2;--pressed-frame:7}
+.round-key:is([data-skin=cyan],[data-skin=coral],[data-skin=mint]){
+ --frame:1;
+ --pressed-frame:6;
+}
+.round-key[data-skin=cyan]{--cap-color:sepia(1) hue-rotate(139deg) saturate(2.1) brightness(.92)}
+.round-key[data-skin=coral]{--cap-color:sepia(1) hue-rotate(318deg) saturate(3.6) brightness(.90)}
+.round-key[data-skin=mint]{--cap-color:sepia(1) hue-rotate(104deg) saturate(1.6) brightness(.89)}
+.round-key::before{content:none}
+.round-key .key-cap{
+ inset:-15%;
+ border-radius:0;
+ background:var(--atlas,url('assets/hardware.webp')) no-repeat;
+ background-size:800% 400%;
+ background-position:calc(var(--frame) * 100% / 7) calc(200% / 3);
+ filter:var(--cap-color,none);
+ box-shadow:none;
+}
+.panel-key.round-key:is(:active,.depressed,.held):not(:disabled) .key-cap{
+ background-position:calc(var(--pressed-frame) * 100% / 7) calc(200% / 3);
+ transform:translateY(.7px) scale(.94);
+ filter:var(--cap-color,brightness(.88));
+ box-shadow:none;
+}
+@media(prefers-reduced-motion:reduce){
+ .panel-key .key-cap,.octave-key .octave-cap{transition:none}
+}
+html[data-instrument=lab] .key-legend{font-size:.84cqw}
+.collection-console .patch-module h2{grid-column:1}
+#clear-cables{
+ grid-column:2;
+ justify-self:end;
+ color:var(--ink);
+ background:none;
+ border:0;
+ padding:2px 0;
+ font:700 11px/1 var(--print);
+ letter-spacing:.04em;
+ text-transform:uppercase;
+}
+#clear-cables:focus-visible{text-decoration:underline;text-underline-offset:3px}
+#clear-cables:disabled{opacity:.5;cursor:default}
+
+
+.wave-caption{position:relative}
+.frequency-mark{
+ position:absolute;
+ left:calc(100% + .3cqw);
+ top:50%;
+ width:.94cqw;
+ height:.84cqw;
+ transform:translateY(-50%);
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.2;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+.centered-legend{transform:translate(-50%,-50%)}
+/* The brighter aluminium faces and darker skirts distinguish this model. */
+html[data-instrument=sub] .replica-control.knob .hardware-model{
+ filter:contrast(1.13) brightness(1.06);
+}
+
+
+/* Mother-32 uses domed indicator lenses, including a larger MIDI lens. */
+html[data-instrument=mother] .replica .sequence-led{
+ --lens-light:#e7ded2;
+ --lens-mid:#a7a299;
+ --lens-rim:#595752;
+ --emission-core:#fff4ed;
+ --emission-mid:#ff7970;
+ --emission-rim:#99212c;
+ --halo:#f733438c;
+ width:.92%;
+ background:
+  radial-gradient(ellipse at 31% 23%,#ffffffa1 0 10%,transparent 46%),
+  radial-gradient(ellipse at 43% 41%,var(--lens-light),var(--lens-mid) 51%,var(--lens-rim) 92%);
+ box-shadow:inset 0 -1px 1px #21191966,0 1px 2px #000b;
+}
+html[data-instrument=mother] .sequence-led:is([data-kind=sequence],[data-kind=lfo]){
+ --lens-light:#8c454a;
+ --lens-mid:#551e26;
+ --lens-rim:#2a1317;
+ width:.70%;
+}
+html[data-instrument=mother] .sequence-led[data-kind=midi]{
+ --lens-light:#f5e5e4;
+ --lens-mid:#ac818c;
+ --lens-rim:#644c52;
+ width:1.28%;
+ box-shadow:inset 0 0 0 1px #cab3b988,0 1px 2px #000b,0 0 0 1px #31292b;
+}
+html[data-instrument=mother] .sequence-led[data-color=green]{
+ --emission-core:#f7ffde;
+ --emission-mid:#b5f55a;
+ --emission-rim:#438329;
+ --halo:#87e6378c;
+}
+html[data-instrument=mother] .sequence-led::after{
+ content:'';
+ position:absolute;
+ inset:0;
+ border-radius:inherit;
+ background:
+  radial-gradient(ellipse at 32% 27%,#ffffffdb 0 10%,transparent 39%),
+  radial-gradient(circle at 47% 45%,var(--emission-core) 0 18%,var(--emission-mid) 60%,var(--emission-rim) 100%);
+ box-shadow:0 0 .47cqw var(--halo);
+ opacity:var(--emission,0);
+}
+html[data-instrument=mother] .sequence-led.lit{--emission:1}
+
+/* Raised ivory keys have a separate dark seat and a thin molded shoulder. */
+html[data-instrument=mother] .panel-key:not(.octave-key){
+ --cap-top:#d5d1c7;
+ --cap-bottom:#c2bdb3;
+ --cap-side:#878077;
+ border-radius:18%;
+}
+html[data-instrument=mother] .panel-key:not(.octave-key) .key-cap{
+ border:1px solid #b9b4a8;
+ box-shadow:inset 0 1px #fff9ecbd,inset 0 -2px var(--cap-side),
+  0 .18cqw .2cqw #000c;
+}
+html[data-instrument=mother] .panel-key:not(.octave-key):is(:active,.depressed) .key-cap{
+ box-shadow:inset 0 1px #fff9ec5c,inset 0 -1px var(--cap-side);
+}
+html[data-instrument=mother] .octave-key .key-bevel{stroke:#b9b4a8;stroke-width:.7}
+
+/* Nickel collars on the four inputs with circular washers in the photo. */
+#hardware .collared-jack .socket{
+ inset:3%;
+ filter:none;
+ width:auto;
+ height:auto;
+ background:
+  radial-gradient(circle,#080908 0 24%,#26211d 25% 30%,#bdb2a3 32% 37%,#eae3d8 38% 42%,transparent 44%),
+  radial-gradient(circle,#0000 0 47%,#efe5da 48% 52%,#b1a69a 54% 57%,#fcf3e8 59% 62%,transparent 64%),
+  conic-gradient(from 20deg,#75716c,#f7f1e9,#9c9284,#e6ded2,#5c564f,#f4ecdf,#75716c);
+ box-shadow:0 1px 2px #000d,inset 0 1px #fffaeba8;
+}
+
+#hardware .collared-jack[aria-pressed=true] .socket{filter:brightness(1.22) sepia(.56)}
+
+/* Keep Undertone's signature past the tempo dial at the faceplate's own scale. */
+html[data-instrument=sub] .collection-signature{padding-inline:0}
+html[data-instrument=sub] .collection-signature .panel-model{margin-inline-start:13%}
