@@ -4,7 +4,7 @@ let context, samples;
 let enabled = true;
 try { enabled = localStorage.getItem('mechanics') !== 'off'; } catch {}
 
-const strikes = fetch(new URL('./assets/mechanics.wav?v=2358853649', import.meta.url))
+const strikes = fetch(new URL('./assets/mechanics.wav?v=9e40e442e4', import.meta.url))
   .then(response => response.arrayBuffer()).catch(() => null);
 
 async function strike(key, index) {

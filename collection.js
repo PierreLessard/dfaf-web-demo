@@ -1,17 +1,17 @@
-import { hold, letGo, press } from './mechanics.js?v=2358853649';
-import { collectionPatches } from './patches.js?v=2358853649';
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=2358853649';
-import { createDisplays } from './displays.js?v=2358853649';
+import { hold, letGo, press } from './mechanics.js?v=9e40e442e4';
+import { collectionPatches } from './patches.js?v=9e40e442e4';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=9e40e442e4';
+import { createDisplays } from './displays.js?v=9e40e442e4';
 import {
   caption, dialLegends, keyCapText, panelExtras, printPosition, screwColumns, switchLegends
-} from './panel-labels.js?v=2358853649';
-import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=2358853649';
+} from './panel-labels.js?v=9e40e442e4';
+import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=9e40e442e4';
 import {
   formatValue, hardwareSpec, initialState, instruments, switchOrder, tempoBpm
-} from './instruments.js?v=2358853649';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=2358853649';
-import { drawLeads } from './cables.js?v=2358853649';
-import { bindKnob, clamp, lazyAudio } from './controls.js?v=2358853649';
+} from './instruments.js?v=9e40e442e4';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=9e40e442e4';
+import { drawLeads } from './cables.js?v=9e40e442e4';
+import { bindKnob, clamp, lazyAudio } from './controls.js?v=9e40e442e4';
 
 // Father-32, Undertone and Wanderer share this page: a manual-measured panel
 // map, rendered hardware, and one audio worklet per instrument.
@@ -79,7 +79,7 @@ addPanelGeometry(panel, model, config.top);
 const utility = document.createElement('div');
 utility.className = 'panel-utilities';
 utility.innerHTML = '<h2>In / <span>Out</span></h2>';
-panel.append(utility);
+hardware.append(utility);
 
 const status = text => { $('value').textContent = text; };
 const send = () => node?.port.postMessage({ type: 'settings', state, routes });
@@ -92,7 +92,11 @@ const percentX = x => `${(x - 72) / 774 * 100}%`;
 const percentY = y => `${(y - config.top) / 304 * 100}%`;
 const percentWidth = width => `${width / 774 * 100}%`;
 
+// Each part's x, so the phone layout can sort parts into faceplate sections.
+const columns = new WeakMap([[utility, 772]]);
+
 function place(element, x, y, diameter) {
+  columns.set(element, x);
   element.style.left = percentX(x);
   element.style.top = percentY(y);
   if (diameter) element.style.setProperty('--diameter', percentWidth(diameter));
@@ -410,7 +414,13 @@ for (const jack of config.jacks) {
 
 function drawCables() {
   const bounds = panel.getBoundingClientRect();
-  const point = socket => ({ x: (socket.x - 72) / 774 * bounds.width, y: (socket.y - config.top) / 304 * bounds.height });
+  const point = socket => {
+    const band = sectionAt(socket.x);
+    return {
+      x: (socket.x - 72 - band.shift) / frame.width * bounds.width,
+      y: (socket.y - config.top + band.top) / frame.height * bounds.height
+    };
+  };
   const leads = Object.entries(routes).map(([input, output], i) => ({
     from: point(sockets.get(output)),
     to: point(sockets.get(input)),
@@ -461,7 +471,7 @@ function onEngineMessage(data) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=2358853649', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=9e40e442e4', import.meta.url));
   node = new AudioWorkletNode(context, 'desktop-voice', { outputChannelCount: [1], processorOptions: { model } });
   node.onprocessorerror = () => {
     running = false;
@@ -632,6 +642,75 @@ if (model === 'mother') {
   // A key released while the window is in the background never sends keyup.
   window.addEventListener('blur', () => [...held].forEach(release), { signal });
 }
+
+// Phone layout ------------------------------------------------------------------
+// On a phone the faceplate folds at the gaps between its sections, which stack
+// into one column like DFAF's. Each section keeps the whole faceplate's
+// coordinate frame (and so its percentages and type sizes) and is shifted into
+// place, so a part sits exactly where it does on the full panel.
+
+const sections = {
+  mother: [72, 387, 693, 846],  // Oscillator and LFO · filter, envelope and steps · patch bay
+  lab: [72, 328, 561, 846],     // Oscillators · wavefolder, filter and bits · mixer and patch bay
+  sub: [72, 266, 562, 846]      // Sequencers · oscillators · filter, amplifier and patch bay
+};
+const SECTION_GAP = 18;
+const SECTION_MARGIN = 8;   // Breathing room either side of the widest section
+const phone = matchMedia('(max-width: 680px)');
+const silkscreen = panel.querySelector('.panel-print');
+silkscreen.remove();
+const parts = [...hardware.children];
+let bands = [];
+let frame = { width: 774, height: 304 };
+const sectionAt = x => bands.findLast(band => x >= band.start) ?? bands[0];
+
+function layoutPanel() {
+  const cuts = phone.matches ? sections[model] : [72, 846];
+  const count = cuts.length - 1;
+  const width = count > 1
+    ? Math.max(...cuts.slice(1).map((end, i) => end - cuts[i])) + SECTION_MARGIN
+    : 774;
+  const height = count * 304 + (count - 1) * SECTION_GAP;
+  frame = { width, height };
+  panel.style.aspectRatio = `${width} / ${height}`;
+  document.documentElement.classList.toggle('panel-folded', count > 1);
+  hardware.replaceChildren();
+  bands = cuts.slice(1).map((end, i) => {
+    const start = cuts[i];
+    // How far the faceplate frame moves left to centre this section.
+    const shift = start - 72 - (width - (end - start)) / 2;
+    const top = i * (304 + SECTION_GAP);
+    const element = document.createElement('div');
+    element.className = 'panel-band';
+    Object.assign(element.style, {
+      left: `${-shift / width * 100}%`,
+      top: `${top / height * 100}%`,
+      width: `${774 / width * 100}%`,
+      height: `${304 / height * 100}%`
+    });
+    const print = silkscreen.cloneNode(true);
+    print.setAttribute('viewBox', `${start} ${config.top} ${end - start} 304`);
+    print.style.left = percentX(start);
+    print.style.width = percentWidth(end - start);
+    element.append(print);
+    if (i) {
+      const rule = document.createElement('i');
+      rule.className = 'panel-fold';
+      rule.setAttribute('aria-hidden', 'true');
+      rule.style.top = `${(top - SECTION_GAP / 2) / height * 100}%`;
+      hardware.append(rule);
+    }
+    hardware.append(element);
+    return { element, start, shift, top };
+  });
+  for (const part of parts) sectionAt(columns.get(part) ?? 72).element.append(part);
+}
+layoutPanel();
+phone.addEventListener('change', () => {
+  layoutPanel();
+  renderAll();
+  drawCables();
+}, { signal });
 
 const resize = new ResizeObserver(() => {
   controlRenders.forEach(render => render());

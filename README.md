@@ -26,7 +26,7 @@ Surface maps from [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02)
 
 ## Desktop collection
 
-The instrument navigation now includes **Mother-32**, **Subharmonicon**, and **Labyrinth**. Open `collection.html?model=mother`, `collection.html?model=sub`, or `collection.html?model=lab` on the same local server. Each has a separate panel map and audio architecture, three starting patches, keyboard-accessible controls, and internal patching. On narrow screens, scroll the panel horizontally to retain the hardware arrangement.
+The instrument navigation now includes **Mother-32**, **Subharmonicon**, and **Labyrinth**. Open `collection.html?model=mother`, `collection.html?model=sub`, or `collection.html?model=lab` on the same local server. Each has a separate panel map and audio architecture, three starting patches, keyboard-accessible controls, and internal patching. On phones the faceplate folds at the gaps between its sections, which stack into one column like DFAF; each section keeps its hardware arrangement.
 
 Original manual links, panel page references, extraction instructions, and emulation limits are documented in [MANUALS.md](MANUALS.md). Audio starts only after a Play or Trigger gesture. Headphones or speakers are required; no hardware MIDI connection is needed.
 
@@ -36,7 +36,7 @@ Run the dependency-free engine checks with:
 node scripts/test-collection.mjs
 ```
 
-All four instruments share the DFAM-style starting-patch LCD, live scope, tempo display and minimal exterior. See [UI_REVIEW.md](UI_REVIEW.md) for the comparison, corrected regressions and verification limits.
+All four instruments share the DFAM-style starting-patch LCD, live scope (which switches to a sand plate that draws Chladni figures from the output), tempo display and minimal exterior. See [UI_REVIEW.md](UI_REVIEW.md) for the comparison, corrected regressions and verification limits.
 
 ## Fidelity checks
 
@@ -54,7 +54,7 @@ No build step: the pages load native modules directly.
 | `controls.js` | Knob gestures, key presses and lazy audio start |
 | `instruments.js`, `panel-labels.js`, `panel-geometry.js` | Collection panel maps, printing and silk-screen vectors |
 | `patches.js` | Starting patches for every instrument |
-| `models.js`, `cables.js`, `displays.js` | Rendered hardware, patch leads, scope and tempo display |
+| `models.js`, `cables.js`, `displays.js`, `sand.js` | Rendered hardware, patch leads, scope, sand plate and tempo display |
 | `router.js`, `sw.js` | Switches instruments in place; offline cache for repeat visits |
 
 After changing any site file, run `node scripts/stamp-version.mjs` so every URL carries the same content-derived `?v=` and browsers never mix stale and fresh modules.

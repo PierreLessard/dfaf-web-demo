@@ -18,14 +18,14 @@ Reviewed December 6, 2026 against the existing DFAM/DFAF implementation and the 
 | Scale and decoration | Consistent hardware rendering, restrained section rules | Oversized controls and hand-added rectangles crossed lettering; old drawing rings remained under rendered knobs | Reduced the new control sizes, restored the shared knob scale renderer, removed the rectangles and masked artwork, and retained a quiet patchbay divider. |
 | Button and socket text | Labels fit their assigned spaces | Long labels wrapped awkwardly; dense sections collided | Added explicit short panel legends and widths; moved Subharmonicon wave labels clear of adjacent controls. Accessible names retain the longer descriptions. |
 | Signature | Model and type engraved inside the case | External heading duplicated the panel name | Kept model identity in the same bottom signature treatment as DFAM. |
-| Small screens | Responsive top console; readable controls | The entire new case, including its surrounding UI, imposed desktop dimensions | The shared console fits the viewport. Only the dense model-specific panel scrolls horizontally; the page does not overflow. |
+| Small screens | Responsive top console; readable controls | The entire new case, including its surrounding UI, imposed desktop dimensions | The shared console fits the viewport. On phones each model-specific panel folds into its sections, stacked in one column; nothing scrolls horizontally. |
 | Asset loading | Shared local hardware and textures | Each new view also fetched a roughly 3 MB PDF-derived SVG | Live panels no longer request those SVGs. The extraction script and reference drawings remain research artifacts, not runtime dependencies. |
 
 ## Verification
 
 - Browser checks on the deployed site at 1280 × 800 and 390 × 844.
 - All three new panels: zero measured text-range intersections between panel labels/legends; no overflowing printed-key text, patch-name overflow or page-wide horizontal overflow at the checked widths.
-- Visually inspected the console, panel, signature and narrow-screen scrolling treatment.
+- Visually inspected the console, panel, signature and folded narrow-screen layout.
 - Verified audio-driven scope signal and sequence indicators for the three new engines; verified the shared DFAM console and transport after extracting the display code.
 - Verified preset browsing does not alter cutoff until Load; loading Slow motion applies its 40% cutoff and new tempo. Space stops playback while Load/Reset retains focus.
 - Verified an input-first Mother-32 connection and Clear.
@@ -34,7 +34,7 @@ Reviewed December 6, 2026 against the existing DFAM/DFAF implementation and the 
 
 ## Deliberate differences
 
-The synth control arrangement, sequencer topology, patchbay labels and instrument name remain model-specific. Dense panels retain their physical arrangement through horizontal scrolling on narrow screens rather than being rearranged into unrelated controls. This pass does not add hardware MIDI support or claim exact analog emulation. Touch behavior was reviewed in code; browser viewport checks do not constitute physical-device touch testing.
+The synth control arrangement, sequencer topology, patchbay labels and instrument name remain model-specific. On narrow screens dense panels fold at the gaps between their sections, so each section keeps its physical arrangement rather than being rearranged into unrelated controls. This pass does not add hardware MIDI support or claim exact analog emulation. Touch behavior was reviewed in code; browser viewport checks do not constitute physical-device touch testing.
 
 ## Follow-up fidelity audit
 
