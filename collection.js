@@ -1,16 +1,16 @@
-import { collectionPatches } from './patches.js?v=9c138ed872';
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=9c138ed872';
-import { createDisplays } from './displays.js?v=9c138ed872';
+import { collectionPatches } from './patches.js?v=567245c5ca';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=567245c5ca';
+import { createDisplays } from './displays.js?v=567245c5ca';
 import {
   caption, dialLegends, keyCapText, panelExtras, printPosition, screwColumns, switchLegends
-} from './panel-labels.js?v=9c138ed872';
-import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=9c138ed872';
+} from './panel-labels.js?v=567245c5ca';
+import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=567245c5ca';
 import {
   formatValue, hardwareSpec, initialState, instruments, switchOrder, tempoBpm
-} from './instruments.js?v=9c138ed872';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=9c138ed872';
-import { drawLeads } from './cables.js?v=9c138ed872';
-import { bindKnob, clamp, lazyAudio, press } from './controls.js?v=9c138ed872';
+} from './instruments.js?v=567245c5ca';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=567245c5ca';
+import { drawLeads } from './cables.js?v=567245c5ca';
+import { bindKnob, clamp, lazyAudio, press } from './controls.js?v=567245c5ca';
 
 // Father-32, Undertone and Wanderer share this page: a manual-measured panel
 // map, rendered hardware, and one audio worklet per instrument.
@@ -211,14 +211,13 @@ function switchControl(control, element, spec) {
   });
 }
 
-const octaveHull = 'M4 12 22 2Q26 0 26 5V25Q26 30 22 28L4 18Q0 15 4 12Z';
-const octaveFace = 'M5 12 22 3Q24 2 24 5V24Q24 27 21 26L5 17Q2 15 5 12Z';
 const illuminatedKey = id => model === 'sub' && (id.startsWith('assign') || id.startsWith('pitchAssign') || id === 'run' || id === 'eg');
 
 function keyControl(control, element, spec) {
   const { id } = control;
   element.classList.add('panel-key');
   if (model === 'lab') element.classList.add('round-key');
+  if (spec.skin === 'red' || spec.skin === 'ivory-round') element.classList.add('big-round');
   element.style.width = percentWidth(spec.width);
   element.style.height = `${spec.height / 304 * 100}%`;
   element.title = control.label;
@@ -233,11 +232,6 @@ function keyControl(control, element, spec) {
   if (model === 'mother' && id.startsWith('oct')) {
     element.classList.add('octave-key');
     if (id === 'octUp') element.classList.add('right');
-    cap.innerHTML = `<svg viewBox="0 0 28 30" aria-hidden="true">
-      <defs><linearGradient id="octave-${id}" x2="0" y2="1"><stop stop-color="#e1ded5"/><stop offset="1" stop-color="#b8b4aa"/></linearGradient></defs>
-      <path class="key-recess" d="${octaveHull}"/>
-      <g class="octave-cap"><path class="key-bevel" d="${octaveHull}"/><path class="key-face" fill="url(#octave-${id})" d="${octaveFace}"/></g>
-    </svg>`;
   }
 
   // Wanderer's Buffer saves the sequence and Undertone's EG holds the envelope
@@ -307,9 +301,6 @@ if (extras.midiPort) {
   midi.className = 'midi-port';
   midi.setAttribute('aria-hidden', 'true');
   place(midi, ...extras.midiPort);
-  const pins = [[10, 21], [13, 28], [20, 31], [27, 28], [30, 21]]
-    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#090b09" stroke="#73786a" stroke-width=".7"/>`).join('');
-  midi.innerHTML = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#73766c" stroke="#b5b7a9"/><circle cx="20" cy="20" r="14" fill="#1a1d1a" stroke="#969a8b"/><path d="M15 7h10v4H15z" fill="#101310"/>${pins}</svg>`;
   hardware.append(midi);
 }
 for (const [x, y, kind, lane, index] of extras.leds) {
@@ -468,7 +459,7 @@ function onEngineMessage(data) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=9c138ed872', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=567245c5ca', import.meta.url));
   node = new AudioWorkletNode(context, 'desktop-voice', { outputChannelCount: [1], processorOptions: { model } });
   node.onprocessorerror = () => {
     running = false;

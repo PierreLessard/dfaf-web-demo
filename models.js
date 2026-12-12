@@ -1,9 +1,13 @@
 // Cycles renders share one camera and studio exposure, finished offline by
 // scripts/finish_atlas.py. Only the indicator inlays and scales are drawn live.
 const atlas = new Image();
-atlas.src = new URL('./assets/hardware.webp?v=9c138ed872', import.meta.url).href;
+atlas.src = new URL('./assets/hardware.webp?v=567245c5ca', import.meta.url).href;
 let loaded = false;
-export const hardwareReady = atlas.decode().then(() => { loaded = true; });
+const atlasReady = atlas.decode().then(() => { loaded = true; });
+// The collection keys, lenses and console keys are CSS sprites from the parts atlas.
+const parts = new Image();
+parts.src = new URL('./assets/parts.webp?v=567245c5ca', import.meta.url).href;
+export const hardwareReady = Promise.all([atlasReady, parts.decode()]);
 
 const cell = 192;
 const radians = Math.PI / 180;

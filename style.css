@@ -1,18 +1,18 @@
 @font-face {
   font-family: Panel;
-  src: url('assets/barlow-condensed.woff2?v=9c138ed872') format('woff2');
+  src: url('assets/barlow-condensed.woff2?v=567245c5ca') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: DotGothic;
-  src: url('assets/dot-gothic.woff2?v=9c138ed872') format('woff2');
+  src: url('assets/dot-gothic.woff2?v=567245c5ca') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: DM;
-  src: url('assets/dm-sans.woff2?v=9c138ed872') format('woff2');
+  src: url('assets/dm-sans.woff2?v=567245c5ca') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
@@ -39,7 +39,7 @@ body {
       radial-gradient(ellipse 115% 100% at 48% 40%,transparent 40%,#0b0a08a8 100%),
       linear-gradient(#8b867c,#8b867c),
       linear-gradient(#a49e9285,#a49e9285),
-      url('assets/concrete.webp?v=9c138ed872') center top/880px 880px;
+      url('assets/concrete.webp?v=567245c5ca') center top/880px 880px;
   background-blend-mode: normal, normal, multiply, normal, normal;
   background-color: #45423b;
 }
@@ -105,7 +105,7 @@ h2 {
   background:
       linear-gradient(90deg,#120804b0 0,#12080440 6%,#ffd6a838 16%,#ffe2bd1a 26%,transparent 40% 72%,#0e060366 90%,#0a0402c4),
       linear-gradient(180deg,#ffe0b81c,transparent 18% 82%,#0a04026b),
-      url('assets/walnut.webp?v=9c138ed872') 30% 12% / 210px 420px,
+      url('assets/walnut.webp?v=567245c5ca') 30% 12% / 210px 420px,
       #3b2214;
   box-shadow: inset 0 2px 1px #e8bf9466, inset 0 -3px 2px #1a0d07b8, 2px 1px 2px #070707aa;
 }
@@ -124,7 +124,7 @@ h2 {
   background:
       radial-gradient(ellipse at 19% 1%,#d6d3c116 0%,transparent 52%),
       linear-gradient(112deg,#d0cec908,#07090a10 52%,#0005),
-      url('assets/brushed-metal.webp?v=9c138ed872') center / 690px 415px;
+      url('assets/brushed-metal.webp?v=567245c5ca') center / 690px 415px;
   box-shadow:
       inset 0 1px #adaba36b,
       inset 0 3px 2px #95958b21,
@@ -139,7 +139,7 @@ h2 {
   border-bottom: 1px solid #101011;
   background:
       linear-gradient(#d6d6ce28 0%,#9b9b9909 14%,#14151745 36%,#0808087d 92%,#050505b3),
-      url('assets/brushed-metal.webp?v=9c138ed872') 24% 72% / 680px 290px;
+      url('assets/brushed-metal.webp?v=567245c5ca') 24% 72% / 680px 290px;
   box-shadow: 0 -1px 0 #a6a69e52;
 }
 .panel-screw {
@@ -243,28 +243,51 @@ h2 {
   min-width: 69px;
   padding: 2px 0;
 }
+/* Charcoal keycaps rendered in assets/parts.webp (scripts/render_parts.py), with
+   the legend printed on the cap top. The button box is the panel cut-out. */
 .patch-keys button {
-  border: 1px solid #171815;
-  border-radius: 3px;
-  background: linear-gradient(168deg,#66655b,#4b4c43 78%);
-  box-shadow:
-      inset 0 1px 0 #a9a79a9e,
-      inset 1px 0 0 #9494874d,
-      inset 0 -2px 0 #30312c,
-      1px 2px 2px #030404a6;
-  color: #efede1;
-  text-shadow: 0 -1px #292a24;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  color: #e9e7dc;
   font: 700 10px/1 var(--print);
   text-transform: uppercase;
   letter-spacing: .05em;
-  padding: 2px 6px;
-}
-.patch-keys button:active {
-  box-shadow: inset 0 2px 3px #15171399, 0 1px 0 #73736859;
-  background: #45463f;
+  padding: 0 6px 4px;
+  --kx: 2.479;
+  --ky: 3.95;
+  --c: 0;
 }
 #reset {
   grid-column: 1/-1;
+  --kx: 1.174;
+  --c: 2;
+}
+.patch-keys button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: calc(var(--kx) * 100%);
+  height: calc(var(--ky) * 100%);
+  transform: translate(-50%,-50%);
+  background: no-repeat calc(var(--c) * 100% / 7) 100% / 800% 400%;
+  pointer-events: none;
+}
+.hardware-loaded .patch-keys button::before {
+  background-image: url('assets/parts.webp?v=567245c5ca');
+}
+html:not(.hardware-loaded) .patch-keys button {
+  border-radius: 3px;
+  background: #3a3b35;
+}
+.patch-keys button:is(:active,.depressed)::before {
+  background-position: calc((var(--c) + 1) * 100% / 7) 100%;
+}
+.patch-keys button:is(:active,.depressed) {
+  padding-bottom: 2px;
 }
 .scope-title,
 .bpm span,
@@ -764,7 +787,7 @@ h2 {
   z-index: 1;
 }
 .hardware-loaded :is(.panel-screw,.socket,.led,.run-led,#signal-light,.transport-key button) {
-  background-image: url('assets/hardware.webp?v=9c138ed872');
+  background-image: url('assets/hardware.webp?v=567245c5ca');
   background-color: transparent;
   background-size: 800% 400%;
   background-repeat: no-repeat;
@@ -783,12 +806,6 @@ h2 {
 }
 .hardware-loaded .transport-key :is(#run,#trigger,#advance):is(:active,.depressed):not(:disabled) {
   background-position: calc(var(--pressed) * 100% / 7) 66.666667%;
-}
-.patch-keys button {
-  transition: transform 60ms ease-out;
-}
-.patch-keys button:active {
-  transform: translateY(1px);
 }
 .transport-key button:disabled {
   cursor: default;
@@ -1069,6 +1086,7 @@ kbd {
   .patch-keys button {
     padding-inline: 3px;
     font-size: 9px;
+    letter-spacing: 0;
   }
   .patch-lcd {
     min-height: 47px;

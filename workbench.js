@@ -1,4 +1,4 @@
-import { identities } from './identity.js?v=9c138ed872';
+import { identities } from './identity.js?v=567245c5ca';
 
 // One exterior, console and set of shortcuts for every instrument in the workshop.
 const $ = id => document.getElementById(id);

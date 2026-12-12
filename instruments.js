@@ -1,4 +1,4 @@
-import { identities } from './identity.js?v=9c138ed872';
+import { identities } from './identity.js?v=567245c5ca';
 
 // Panel maps for the collection. Coordinates are measured against the front-panel
 // patch sheets in the official manuals (see MANUALS.md): a 918px-wide PDF render,

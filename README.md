@@ -59,9 +59,10 @@ No build step: the pages load native modules directly.
 
 After changing any site file, run `node scripts/stamp-version.mjs` so every URL carries the same content-derived `?v=` and browsers never mix stale and fresh modules.
 
-The control atlas `assets/hardware.webp` is rendered with Blender and finished offline (satin knobs, round shadows), so browsers draw it as-is:
+Two control atlases are rendered with Blender in one shared studio (`scripts/studio.py`: camera, light and scale) and finished offline, so browsers draw them as-is. `hardware.webp` holds the knobs, switches, jacks and plugs drawn on canvas; `parts.webp` holds the keys, lenses, MIDI socket, collared jacks and console keys used as CSS sprites. `render_parts.py` prints the `--kx`/`--ky` footprint scales the stylesheets use.
 
 ```sh
 blender -b -P scripts/render_hardware.py -- studio.hdr assets/hardware.webp
+blender -b -P scripts/render_parts.py -- studio.hdr assets/parts.webp
 ```
 

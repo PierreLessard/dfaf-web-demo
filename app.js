@@ -1,9 +1,9 @@
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=9c138ed872';
-import { createDisplays } from './displays.js?v=9c138ed872';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=9c138ed872';
-import { drawLeads } from './cables.js?v=9c138ed872';
-import { dfafPatches as patches, dfafSockets } from './patches.js?v=9c138ed872';
-import { bindKnob, clamp, lazyAudio, press } from './controls.js?v=9c138ed872';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=567245c5ca';
+import { createDisplays } from './displays.js?v=567245c5ca';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=567245c5ca';
+import { drawLeads } from './cables.js?v=567245c5ca';
+import { dfafPatches as patches, dfafSockets } from './patches.js?v=567245c5ca';
+import { bindKnob, clamp, lazyAudio, press } from './controls.js?v=567245c5ca';
 
 // DFAF: the percussion voice, its eight-step sequencer and patch bay.
 const $ = id => document.getElementById(id);
@@ -71,7 +71,7 @@ function change(key, index, value) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./synth.js?v=9c138ed872', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./synth.js?v=567245c5ca', import.meta.url));
   synth = new AudioWorkletNode(context, 'dfaf-voice', { numberOfInputs: 0, outputChannelCount: [1] });
   synth.port.postMessage({ type: 'settings', state, routes });
   synth.port.postMessage({ type: 'select', step: activeStep });
