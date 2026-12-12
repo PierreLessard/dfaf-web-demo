@@ -1,4 +1,4 @@
-import { press } from './mechanics.js?v=7ed0c032d6';
+import { hold, letGo, press } from './mechanics.js?v=7ed0c032d6';
 import { collectionPatches } from './patches.js?v=7ed0c032d6';
 import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=7ed0c032d6';
 import { createDisplays } from './displays.js?v=7ed0c032d6';
@@ -578,6 +578,60 @@ bindShortcuts({
     drawCables();
   }
 }, signal);
+
+// Father-32 plays from the computer keyboard: the bottom letter row is one
+// octave laid out like a piano (Z = C, S = C#, ... , comma = high C) and the
+// arrow keys shift the octave. Keys hold their note until released; the most
+// recent key still held sounds, so trills and slides play legato.
+if (model === 'mother') {
+  const pianoKeys = ['KeyZ', 'KeyS', 'KeyX', 'KeyD', 'KeyC', 'KeyV', 'KeyG', 'KeyB', 'KeyH', 'KeyN', 'KeyJ', 'KeyM', 'Comma'];
+  const naturals = [0, 2, 4, 5, 7, 9, 11, 12];
+  const sharps = [1, 3, 6, 8, 10];
+  const panelKey = note => hardware.querySelector(`.panel-key[data-control="${
+    naturals.includes(note) ? `note${naturals.indexOf(note)}` : `bank${sharps.indexOf(note)}`}"]`);
+  const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B', 'C'];
+  const held = [];
+  const ignore = event => event.ctrlKey || event.metaKey || event.altKey
+    || event.target.closest?.('select, input, textarea');
+
+  const play = async (note, legato = false) => {
+    try {
+      const voice = await engine.start();
+      voice.port.postMessage({ type: 'note', note, held: true, legato });
+      status(`Playing ${names[note]}`);
+    } catch (error) {
+      audioFailed(error);
+    }
+  };
+  const release = code => {
+    const index = held.indexOf(code);
+    if (index < 0) return;
+    held.splice(index, 1);
+    letGo(panelKey(pianoKeys.indexOf(code)));
+    if (held.length) play(pianoKeys.indexOf(held.at(-1)), true);
+    else node?.port.postMessage({ type: 'noteOff' });
+  };
+
+  document.addEventListener('keydown', event => {
+    if (ignore(event)) return;
+    const note = pianoKeys.indexOf(event.code);
+    if (note >= 0) {
+      event.preventDefault();
+      if (event.repeat || held.includes(event.code)) return;
+      held.push(event.code);
+      hold(panelKey(note));
+      play(note);
+    } else if ((event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+      && !event.target.closest?.('[aria-valuenow]')) {
+      // Arrows still turn a focused knob; otherwise they are the octave keys.
+      event.preventDefault();
+      if (!event.repeat) action(event.code === 'ArrowRight' ? 'octUp' : 'octDown', true);
+    }
+  }, { signal });
+  document.addEventListener('keyup', event => release(event.code), { signal });
+  // A key released while the window is in the background never sends keyup.
+  window.addEventListener('blur', () => [...held].forEach(release), { signal });
+}
 
 const resize = new ResizeObserver(() => {
   controlRenders.forEach(render => render());

@@ -17,7 +17,8 @@ export function mountWorkbench(model) {
     .join('');
   document.querySelector('.bench-notes').innerHTML = `
     <div class="shortcuts">
-      <span><kbd>Space</kbd> Run</span><span><kbd>T</kbd> Trigger</span><span><kbd>A</kbd> Advance</span>
+      <span><kbd>Space</kbd> Run</span><span><kbd>T</kbd> Trigger</span><span><kbd>A</kbd> Advance</span>${model === 'mother'
+        ? '<span><kbd>Z</kbd>–<kbd>,</kbd> Play</span><span><kbd>←</kbd><kbd>→</kbd> Octave</span>' : ''}
     </div>
     <label class="mechanics"><input type="checkbox" id="mechanics"> Key sounds</label>
     <nav class="instrument-nav" aria-label="Instruments">${links}</nav>`;

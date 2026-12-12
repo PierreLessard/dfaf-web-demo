@@ -187,10 +187,16 @@ class DesktopVoice extends AudioWorkletProcessor {
         return;
       case 'note':
         // With Shift held, Father-32's keyboard also writes the current step.
+        // A computer key holds the gate until its noteOff; sliding to another
+        // held key (legato) changes pitch without a new attack.
         this.note = d.note;
         if (this.s.shift) this.notes[(this.bank || 0) * 8 + this.steps[0]] = d.note;
-        this.gateTime = this.rate * .25;
+        if (d.legato) return;
+        this.gateTime = d.held ? Infinity : this.rate * .25;
         this.trigger();
+        return;
+      case 'noteOff':
+        if (this.gateTime === Infinity) this.gateTime = 0;
         return;
       case 'octave':
         this.octave = d.octave;

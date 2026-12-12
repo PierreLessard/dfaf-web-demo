@@ -42,6 +42,15 @@ function up(key) {
   strike(key, 1);
 }
 
+// Hold a key down until letGo(), as a computer key held on the instrument does.
+export function hold(key) {
+  if (key && !key.disabled) down(key);
+}
+
+export function letGo(key) {
+  if (key?.classList.contains('depressed')) up(key);
+}
+
 export function press(key) {
   if (!key || key.disabled) return;
   down(key);
