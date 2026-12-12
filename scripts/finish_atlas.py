@@ -91,7 +91,7 @@ def load(path):
     return pixels
 
 
-def save(rgba, path):
+def save(rgba, path, quality=QUALITY):
     h, w = rgba.shape[:2]
     image = bpy.data.images.new("atlas", w, h, alpha=True)
     image.colorspace_settings.name = "Non-Color"
@@ -103,7 +103,7 @@ def save(rgba, path):
     settings.color_mode = "RGBA"
     settings.color_management = "OVERRIDE"
     settings.view_settings.view_transform = "Standard"
-    settings.quality = QUALITY
+    settings.quality = quality
     image.save_render(str(path), scene=scene)
 
 
