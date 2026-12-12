@@ -1,6 +1,8 @@
 // Switch instruments in place: keep the document, swap <main>, remount the page module.
 // Page modules listen for `instrument:unmount` to release audio, observers and listeners.
-let mounts = 0, busy = null;
+let mounts = 0;
+let busy = null;
+let queued = null;
 const pageScript = doc => doc.querySelector('script[type=module][src]:not([src*="router.js"])')?.getAttribute('src');
 
 async function go(href, push = true) {
@@ -8,8 +10,10 @@ async function go(href, push = true) {
   const response = await fetch(url, { credentials: 'same-origin' });
   if (!response.ok) throw new Error(`${response.status} ${url}`);
   const next = new DOMParser().parseFromString(await response.text(), 'text/html');
-  const src = pageScript(next), main = next.querySelector('main');
+  const src = pageScript(next);
+  const main = next.querySelector('main');
   if (!src || !main) throw new Error('Not an instrument page');
+
   const swap = async () => {
     window.dispatchEvent(new Event('instrument:unmount'));
     const root = document.documentElement;
@@ -18,9 +22,15 @@ async function go(href, push = true) {
     document.title = next.title;
     document.querySelector('main').replaceWith(document.adoptNode(main));
     if (push) history.pushState({}, '', url);
+    // Hold the view transition until the new panel has painted, or 1.2 s.
     const ready = new Promise(resolve => {
-      const done = () => { clearInterval(poll); resolve(); };
-      const poll = setInterval(() => (root.classList.contains('panel-ready') || root.classList.contains('hardware-loaded')) && done(), 16);
+      const done = () => {
+        clearInterval(poll);
+        resolve();
+      };
+      const poll = setInterval(() => {
+        if (root.classList.contains('panel-ready') || root.classList.contains('hardware-loaded')) done();
+      }, 16);
       setTimeout(done, 1200);
     });
     const script = new URL(src, url);
@@ -33,9 +43,24 @@ async function go(href, push = true) {
   else await swap();
 }
 
+// One swap at a time; the most recent request made meanwhile runs next, so
+// rapid Back presses always end on the page the address bar shows.
 function navigate(href, push) {
-  if (busy) return;
-  busy = go(href, push).catch(error => { console.error(error); location.href = href; }).finally(() => { busy = null; });
+  if (busy) {
+    queued = [href, push];
+    return;
+  }
+  busy = go(href, push)
+    .catch(error => {
+      console.error(error);
+      location.href = href;
+    })
+    .finally(() => {
+      busy = null;
+      const next = queued;
+      queued = null;
+      if (next && !(next[1] && next[0] === location.href)) navigate(...next);
+    });
 }
 
 document.addEventListener('click', event => {
