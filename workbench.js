@@ -1,5 +1,5 @@
-import { mountMechanics } from './mechanics.js?v=7ed0c032d6';
-import { identities } from './identity.js?v=7ed0c032d6';
+import { mountMechanics } from './mechanics.js?v=029519a622';
+import { identities } from './identity.js?v=029519a622';
 
 // One exterior, console and set of shortcuts for every instrument in the workshop.
 const $ = id => document.getElementById(id);

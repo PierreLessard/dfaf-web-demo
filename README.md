@@ -55,7 +55,7 @@ No build step: the pages load native modules directly.
 | `instruments.js`, `panel-labels.js`, `panel-geometry.js` | Collection panel maps, printing and silk-screen vectors |
 | `patches.js` | Starting patches for every instrument |
 | `models.js`, `cables.js`, `displays.js` | Rendered hardware, patch leads, scope and tempo display |
-| `router.js` | Switches instruments in place |
+| `router.js`, `sw.js` | Switches instruments in place; offline cache for repeat visits |
 
 After changing any site file, run `node scripts/stamp-version.mjs` so every URL carries the same content-derived `?v=` and browsers never mix stale and fresh modules.
 
@@ -65,6 +65,10 @@ Two control atlases are rendered with Blender in one shared studio (`scripts/stu
 blender -b -P scripts/render_hardware.py -- studio.hdr assets/hardware.webp
 blender -b -P scripts/render_parts.py -- studio.hdr assets/parts.webp
 ```
+
+Every image ships as AVIF, about half the bytes, with a WebP fallback: the stylesheets list the WebP and then an `image-set()` that prefers AVIF, and `models.js` falls back to WebP if AVIF fails to decode. The render scripts write both atlas formats when `avifenc` (libavif) is installed, using SSIM tuning so the fine satin grain survives. The textures were encoded from their originals with `avifenc -s 4 -a tune=ssim` at `-q 45 -y 420` (concrete) and `-q 60 -y 444` (walnut, brushed metal).
+
+`sw.js` caches every versioned file, so repeat visits and instrument switches load without the network; pages stay network-first, so a deploy shows on the next load. Hovering an instrument tab fetches that page and its modules ahead of the click.
 
 
 Key sounds use Kenney’s [Interface Sounds](https://opengameart.org/content/interface-sounds)

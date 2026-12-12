@@ -5,11 +5,34 @@ let busy = null;
 let queued = null;
 const pageScript = doc => doc.querySelector('script[type=module][src]:not([src*="router.js"])')?.getAttribute('src');
 
+// Hovering or focusing an instrument tab fetches its page, page module and
+// preloads, so the swap that follows the click has nothing left to download.
+const warmed = new Map();
+function warm(href) {
+  const url = new URL(href, location.href);
+  if (!warmed.has(url.href)) {
+    const page = fetch(url, { credentials: 'same-origin' }).then(response => {
+      if (!response.ok) throw new Error(`${response.status} ${url}`);
+      return response.text();
+    });
+    warmed.set(url.href, page);
+    setTimeout(() => warmed.delete(url.href), 30000);
+    page.then(html => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const files = [...doc.querySelectorAll('link[rel=modulepreload], link[rel=preload][as=image]')]
+        .map(link => link.getAttribute('href'))
+        .concat(pageScript(doc) ?? []);
+      for (const file of files) fetch(new URL(file, url), { priority: 'low' }).catch(() => {});
+    }, () => warmed.delete(url.href));
+  }
+  return warmed.get(url.href);
+}
+
 async function go(href, push = true) {
   const url = new URL(href, location.href);
-  const response = await fetch(url, { credentials: 'same-origin' });
-  if (!response.ok) throw new Error(`${response.status} ${url}`);
-  const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+  const html = await warm(url.href);
+  warmed.delete(url.href);
+  const next = new DOMParser().parseFromString(html, 'text/html');
   const src = pageScript(next);
   const main = next.querySelector('main');
   if (!src || !main) throw new Error('Not an instrument page');
@@ -73,3 +96,24 @@ document.addEventListener('click', event => {
   navigate(url.href, true);
 });
 window.addEventListener('popstate', () => navigate(location.href, false));
+for (const type of ['pointerover', 'focusin']) {
+  document.addEventListener(type, event => {
+    const link = event.target.closest?.('.instrument-nav a[href]:not([aria-current])');
+    if (link && new URL(link.href).origin === location.origin) warm(link.href);
+  });
+}
+
+// Repeat visits load from the service worker's cache (sw.js). It registers
+// after load so it never competes with the first paint, then keeps the files
+// this visit already downloaded.
+if ('serviceWorker' in navigator) {
+  addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('./sw.js');
+      const { active } = await navigator.serviceWorker.ready;
+      active?.postMessage({ warm: performance.getEntriesByType('resource').map(entry => entry.name) });
+    } catch {
+      // Without a worker the site simply loads from the network as before.
+    }
+  }, { once: true });
+}

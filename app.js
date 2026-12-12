@@ -1,10 +1,10 @@
-import { press } from './mechanics.js?v=7ed0c032d6';
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=7ed0c032d6';
-import { createDisplays } from './displays.js?v=7ed0c032d6';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=7ed0c032d6';
-import { drawLeads } from './cables.js?v=7ed0c032d6';
-import { dfafPatches as patches, dfafSockets } from './patches.js?v=7ed0c032d6';
-import { bindKnob, clamp, lazyAudio } from './controls.js?v=7ed0c032d6';
+import { press } from './mechanics.js?v=029519a622';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=029519a622';
+import { createDisplays } from './displays.js?v=029519a622';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=029519a622';
+import { drawLeads } from './cables.js?v=029519a622';
+import { dfafPatches as patches, dfafSockets } from './patches.js?v=029519a622';
+import { bindKnob, clamp, lazyAudio } from './controls.js?v=029519a622';
 
 // DFAF: the percussion voice, its eight-step sequencer and patch bay.
 const $ = id => document.getElementById(id);
@@ -91,7 +91,7 @@ function change(key, index, value) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./synth.js?v=7ed0c032d6', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./synth.js?v=029519a622', import.meta.url));
   synth = new AudioWorkletNode(context, 'dfaf-voice', { numberOfInputs: 0, outputChannelCount: [1] });
   synth.port.postMessage({ type: 'settings', state, routes });
   synth.port.postMessage({ type: 'select', step: activeStep });
@@ -351,13 +351,26 @@ function settleCable(input) {
     for (const [key, start] of cableMotion) {
       if (!routes[key] || now - start >= 1400) cableMotion.delete(key);
     }
-    drawCables(now);
+    paintCables(now);
     cableFrame = cableMotion.size ? requestAnimationFrame(animate) : undefined;
   };
   cableFrame = requestAnimationFrame(animate);
 }
 
-function drawCables(now = performance.now()) {
+// Patch edits, resizes and loading can each ask for a redraw within one frame;
+// paint the leads once per frame (paintCables measures every jack's layout).
+// Like the knobs, nothing is painted before the hardware is ready, which
+// repaints everything once.
+let cableRequest = 0;
+function drawCables() {
+  if (!document.documentElement.classList.contains('hardware-loaded')) return;
+  cableRequest ||= requestAnimationFrame(() => {
+    cableRequest = 0;
+    paintCables();
+  });
+}
+
+function paintCables(now = performance.now()) {
   const bounds = cableLayer.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const center = key => {
@@ -465,9 +478,10 @@ bindShortcuts({
 browser.load();
 setStep(0);
 
-// Repaint once the hardware renders have decoded. DOM controls work during
-// loading and keep their CSS fallback if the asset is missing.
-hardwareReady.then(() => {
+// Repaint once the hardware renders have decoded and the panel fonts have
+// settled, so the font swap cannot resize every control and force a second
+// full repaint. DOM controls work during loading and keep their CSS fallback.
+Promise.all([hardwareReady, document.fonts.ready]).then(() => {
   if (signal.aborted) return;
   document.documentElement.classList.add('hardware-loaded');
   modelRenders.forEach(render => render());
@@ -480,6 +494,7 @@ function unmount() {
   modelResize.disconnect();
   cableResize.disconnect();
   cancelAnimationFrame(cableFrame);
+  cancelAnimationFrame(cableRequest);
   displays.dispose();
   if (synth) synth.port.onmessage = null;
   engine.close();

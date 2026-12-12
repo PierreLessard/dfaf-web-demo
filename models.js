@@ -1,13 +1,25 @@
 // Cycles renders share one camera and studio exposure, finished offline by
 // scripts/finish_atlas.py. Only the indicator inlays and scales are drawn live.
-const atlas = new Image();
-atlas.src = new URL('./assets/hardware.webp?v=7ed0c032d6', import.meta.url).href;
+// Each atlas ships as AVIF (less than half the bytes) with a WebP fallback for
+// browsers that cannot decode it. The pages preload the AVIF.
+function atlasImage(avif, webp) {
+  const image = new Image();
+  image.src = avif;
+  const ready = image.decode().catch(() => {
+    image.src = webp;
+    return image.decode();
+  });
+  return [image, ready];
+}
+const asset = path => new URL(path, import.meta.url).href;
+const [atlas, atlasDecoded] = atlasImage(
+  asset('./assets/hardware.avif?v=029519a622'), asset('./assets/hardware.webp?v=029519a622'));
 let loaded = false;
-const atlasReady = atlas.decode().then(() => { loaded = true; });
+const atlasReady = atlasDecoded.then(() => { loaded = true; });
 // The collection keys, lenses and console keys are CSS sprites from the parts atlas.
-const parts = new Image();
-parts.src = new URL('./assets/parts.webp?v=7ed0c032d6', import.meta.url).href;
-export const hardwareReady = Promise.all([atlasReady, parts.decode()]);
+const [, partsReady] = atlasImage(
+  asset('./assets/parts.avif?v=029519a622'), asset('./assets/parts.webp?v=029519a622'));
+export const hardwareReady = Promise.all([atlasReady, partsReady]);
 
 const cell = 192;
 const radians = Math.PI / 180;
@@ -82,9 +94,11 @@ function inlay(ctx, size, angle, trim) {
 }
 
 export function drawCap(canvas, angle, kind, showScale = true) {
+  // Size nothing until the atlas has decoded; the first real draw sizes the canvas.
+  if (!loaded) return false;
   const size = canvas.clientWidth;
   const ctx = surface(canvas, size);
-  if (!ctx || !loaded) return false;
+  if (!ctx) return false;
   const trim = kind === 'trim';
   if (!trim && showScale) scale(ctx, size, kind === 'coarse');
   const phases = trim ? 4 : 8;
@@ -99,9 +113,10 @@ export function drawCap(canvas, angle, kind, showScale = true) {
 }
 
 export function drawToggle(canvas, position) {
+  if (!loaded) return false;
   const size = canvas.clientWidth;
   const ctx = surface(canvas, size);
-  if (!ctx || !loaded) return false;
+  if (!ctx) return false;
   piece(ctx, 5 + Math.sign(position), 1, 0, 0, size);
   return true;
 }
