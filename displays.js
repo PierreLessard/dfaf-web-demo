@@ -1,4 +1,6 @@
 // Shared visual language: the seven-segment tempo readout and the triggered scope.
+import { createSandPlate } from './sand.js?v=9e40e442e4';
+
 const $ = id => document.getElementById(id);
 
 // Segments a–g per digit, and each segment's outline in a 22 × 32 cell.
@@ -75,23 +77,21 @@ function drawGraticule(graphics, width, height) {
 export function createDisplays({ autoScale = false } = {}) {
   const canvas = $('scope');
   const graphics = canvas.getContext('2d');
+  const scope = canvas.closest('.scope');
+  const glass = scope.querySelector('.scope-glass');
+  const view = $('sand-view');
+  const plate = createSandPlate($('sand'));
   let analyser;
   let samples;
   let frame;
   let envelope = 0;
   let timebase = 0;
+  let sand = false;
 
-  function drawScope() {
+  function drawTrace() {
     const { width, height } = canvas;
     graphics.clearRect(0, 0, width, height);
     drawGraticule(graphics, width, height);
-    if (samples) {
-      analyser.getFloatTimeDomainData(samples);
-      let peak = 0;
-      for (let i = 0; i < samples.length; i += 8) peak = Math.max(peak, Math.abs(samples[i]));
-      $('signal-light').style.setProperty('--signal', Math.min(1, peak * 4));
-      envelope = Math.max(peak, envelope * .995);
-    }
     let offset = 0;
     let step = 2;
     if (samples && autoScale) {
@@ -118,10 +118,51 @@ export function createDisplays({ autoScale = false } = {}) {
     }
     graphics.stroke();
     graphics.shadowBlur = 0;
-    if (samples) frame = requestAnimationFrame(drawScope);
   }
 
-  drawScope();
+  // One animation frame reads the output once and feeds whichever view is showing.
+  function draw(now) {
+    if (samples) {
+      analyser.getFloatTimeDomainData(samples);
+      let peak = 0;
+      for (let i = 0; i < samples.length; i += 8) peak = Math.max(peak, Math.abs(samples[i]));
+      $('signal-light').style.setProperty('--signal', Math.min(1, peak * 4));
+      envelope = Math.max(peak, envelope * .995);
+    }
+    if (sand) plate.step(samples, analyser, now);
+    else drawTrace();
+    if (samples) frame = requestAnimationFrame(draw);
+  }
+
+  // The output window shows either the scope trace or the sand plate.
+  function show(next) {
+    sand = next;
+    view.checked = next;
+    $('sand').hidden = !next;
+    glass.setAttribute('aria-label', next
+      ? 'Simulated sand plate, shaken by the synthesizer output into Chladni figures'
+      : 'Oscilloscope showing the synthesizer output');
+    if (next) {
+      // The sand shares the scope's screen and graticule, without the trace.
+      graphics.clearRect(0, 0, canvas.width, canvas.height);
+      drawGraticule(graphics, canvas.width, canvas.height);
+      plate.pour();
+    } else {
+      drawTrace();
+    }
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('output-view'); } catch {}
+  show(saved === 'sand');
+  view.addEventListener('change', () => {
+    show(view.checked);
+    try { localStorage.setItem('output-view', view.checked ? 'sand' : 'scope'); } catch {}
+    // Return Space to transport after a pointer click.
+    if (!view.matches(':focus-visible')) view.blur();
+  });
+  // Tapping the glass knocks the plate and scatters the sand again.
+  $('sand').addEventListener('click', () => plate.pour());
+
   return {
     drawTempo,
     connect(next) {
@@ -131,10 +172,11 @@ export function createDisplays({ autoScale = false } = {}) {
       envelope = 0;
       timebase = 0;
       cancelAnimationFrame(frame);
-      drawScope();
+      frame = requestAnimationFrame(draw);
     },
     dispose() {
       cancelAnimationFrame(frame);
+      plate.dispose();
     }
   };
 }

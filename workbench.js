@@ -1,5 +1,5 @@
-import { mountMechanics } from './mechanics.js?v=2358853649';
-import { identities } from './identity.js?v=2358853649';
+import { mountMechanics } from './mechanics.js?v=9e40e442e4';
+import { identities } from './identity.js?v=9e40e442e4';
 
 // One exterior, console and set of shortcuts for every instrument in the workshop.
 const $ = id => document.getElementById(id);
@@ -39,12 +39,12 @@ export function mountWorkbench(model) {
         <button id="reset" type="button">Reset</button>
       </div>
     </section>
-    <div class="scope" role="img" aria-label="Oscilloscope showing the synthesizer output">
+    <div class="scope">
       <div class="scope-title">
-        <span>OUTPUT / SCOPE</span>
+        <label class="output-view">OUTPUT / <span class="legend-scope" aria-hidden="true">SCOPE</span><input type="checkbox" id="sand-view" role="switch" aria-label="Sand plate view"><span class="legend-sand" aria-hidden="true">SAND</span></label>
         <span class="scope-status"><i id="signal-light" aria-hidden="true"></i><span id="scope-state">LIVE</span></span>
       </div>
-      <div class="scope-glass"><canvas id="scope" width="700" height="118"></canvas></div>
+      <div class="scope-glass" role="img" aria-label="Oscilloscope showing the synthesizer output"><canvas id="scope" width="700" height="118"></canvas><canvas id="sand" hidden title="Tap to pour fresh sand"></canvas></div>
     </div>
     <div class="bpm">
       <output id="bpm" class="sr-only" aria-label="Tempo in beats per minute"></output>
