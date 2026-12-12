@@ -1,19 +1,110 @@
-import { identities } from './identity.js?v=20261206d';
-// One exterior and console for every instrument in the workshop.
+import { identities } from './identity.js?v=9c138ed872';
+
+// One exterior, console and set of shortcuts for every instrument in the workshop.
 const $ = id => document.getElementById(id);
-export function mountWorkbench(model, initialName, initialTempo) {
-  const models = [['dfam',identities.dfam,'index.html'],['mother',identities.mother,'collection.html?model=mother'],['sub',identities.sub,'collection.html?model=sub'],['lab',identities.lab,'collection.html?model=lab']];
-  const header = document.querySelector('.bench-notes');
-  header.innerHTML = `<div class="shortcuts"><span><kbd>Space</kbd> <span id="run-shortcut-label">Run</span></span><span><kbd>T</kbd> Trigger</span><span><kbd>A</kbd> Advance</span></div><nav class="instrument-nav" aria-label="Instruments">${models.map(([id,label,url])=>`<a href="${url}"${id===model?' aria-current="page"':''}>${label}</a>`).join('')}</nav>`;
+
+const models = [
+  ['dfam', 'index.html'],
+  ['mother', 'collection.html?model=mother'],
+  ['sub', 'collection.html?model=sub'],
+  ['lab', 'collection.html?model=lab']
+];
+
+export function mountWorkbench(model) {
+  const links = models
+    .map(([id, url]) => `<a href="${url}"${id === model ? ' aria-current="page"' : ''}>${identities[id]}</a>`)
+    .join('');
+  document.querySelector('.bench-notes').innerHTML = `
+    <div class="shortcuts">
+      <span><kbd>Space</kbd> Run</span><span><kbd>T</kbd> Trigger</span><span><kbd>A</kbd> Advance</span>
+    </div>
+    <nav class="instrument-nav" aria-label="Instruments">${links}</nav>`;
   document.querySelector('.console-top').innerHTML = `
     <section class="patch-module" aria-labelledby="patch-module-title">
       <h2 id="patch-module-title">Starting patch</h2>
-      <div class="patch-lcd" aria-live="polite" aria-atomic="true"><span id="patch-name">${initialName}</span><span id="patch-detail">${initialTempo} BPM · LOADED</span></div>
-      <div class="patch-keys"><button id="patch-prev" type="button" aria-label="Previous patch">Prev</button><button id="patch-next" type="button" aria-label="Next patch">Next</button><button id="reset" type="button">Reset</button></div>
+      <div class="patch-lcd" aria-live="polite" aria-atomic="true"><span id="patch-name"></span><span id="patch-detail"></span></div>
+      <div class="patch-keys">
+        <button id="patch-prev" type="button" aria-label="Previous patch">Prev</button>
+        <button id="patch-next" type="button" aria-label="Next patch">Next</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
     </section>
     <div class="scope" role="img" aria-label="Oscilloscope showing the synthesizer output">
-      <div class="scope-title"><span>OUTPUT / SCOPE</span><span class="scope-status"><i id="signal-light" aria-hidden="true"></i><span id="scope-state">STANDBY</span></span></div>
+      <div class="scope-title">
+        <span>OUTPUT / SCOPE</span>
+        <span class="scope-status"><i id="signal-light" aria-hidden="true"></i><span id="scope-state">STANDBY</span></span>
+      </div>
       <div class="scope-glass"><canvas id="scope" width="700" height="118"></canvas></div>
     </div>
-    <div class="bpm"><output id="bpm" class="sr-only" aria-label="Tempo in beats per minute">${initialTempo}</output><canvas id="tempo-display" width="144" height="68" aria-hidden="true"></canvas><span aria-hidden="true">BPM</span></div>`;
+    <div class="bpm">
+      <output id="bpm" class="sr-only" aria-label="Tempo in beats per minute"></output>
+      <canvas id="tempo-display" width="144" height="68" aria-hidden="true"></canvas><span aria-hidden="true">BPM</span>
+    </div>`;
+}
+
+// Prev / Next preview a starting patch on the LCD; Load applies it. Edits after
+// loading show as EDITED until the patch is loaded again.
+export function createPatchBrowser({ names, tempo, onLoad, describe }) {
+  let loaded = 0;
+  let browsed = 0;
+  let edited = false;
+  const reset = $('reset');
+
+  function render() {
+    const browsing = browsed !== loaded;
+    const status = browsing ? 'PRESS LOAD' : edited ? 'EDITED' : 'LOADED';
+    $('patch-name').textContent = names[browsed];
+    $('patch-detail').textContent = `${tempo(browsed, browsing)} BPM · ${status}`;
+    describe?.(reset, browsing, browsed);
+  }
+  function browse(direction) {
+    browsed = (browsed + direction + names.length) % names.length;
+    render();
+  }
+  function load() {
+    loaded = browsed;
+    edited = false;
+    onLoad(loaded);
+    render();
+  }
+
+  $('patch-prev').addEventListener('click', () => browse(-1));
+  $('patch-next').addEventListener('click', () => browse(1));
+  reset.addEventListener('click', load);
+
+  return {
+    render,
+    browse,
+    load,
+    get loaded() { return loaded; },
+    get browsing() { return browsed !== loaded; },
+    edit() {
+      edited = true;
+      render();
+    },
+    cancel() {
+      browsed = loaded;
+      render();
+    }
+  };
+}
+
+// Space runs or stops wherever focus is, so it never re-presses the last
+// control that was clicked. T triggers, A advances, Escape cancels.
+export function bindShortcuts({ run, trigger, advance, escape }, signal) {
+  const typing = event => event.target.closest?.('select, input, textarea');
+  // Buttons activate on Space keyup; swallow it so only Run / Stop responds.
+  document.addEventListener('keyup', event => {
+    if (event.code === 'Space' && !typing(event)) event.preventDefault();
+  }, { signal });
+  document.addEventListener('keydown', event => {
+    if (typing(event)) return;
+    if (event.code === 'Space') event.preventDefault();
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (event.code === 'Space') run();
+    else if (key === 't') trigger();
+    else if (key === 'a') advance();
+    else if (event.key === 'Escape') escape();
+  }, { signal });
 }

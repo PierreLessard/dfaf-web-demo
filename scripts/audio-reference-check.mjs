@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-import {instruments} from '../instruments.js';
+import {initialState,instruments} from '../instruments.js';
 let Voice;
 const context=vm.createContext({sampleRate:48000,AudioWorkletProcessor:class{constructor(){this.port={postMessage(){}};}},registerProcessor:(_,v)=>Voice=v});
 vm.runInContext(readFileSync(new URL('../collection-voice.js',import.meta.url),'utf8'),context);
-function create(model,overrides={},routes={}){const voice=new Voice({processorOptions:{model}});const state=Object.fromEntries(instruments[model].controls.map(c=>[c.id,c.value??0]));if(model==='sub')Object.assign(state,{assign0_0:1,assign1_1:1,pitchAssign0_0:1,pitchAssign1_0:1});Object.assign(state,overrides);voice.message({type:'settings',state,routes});return voice;}
+function create(model,overrides={},routes={}){const voice=new Voice({processorOptions:{model}});const state={...initialState(model),...overrides};voice.message({type:'settings',state,routes});return voice;}
 function render(v,seconds=.2){const result=new Float32Array(Math.ceil(seconds*48000/128)*128);for(let i=0;i<result.length;i+=128)v.process([],[[result.subarray(i,i+128)]]);assert.ok(result.every(Number.isFinite),'finite samples');return result;}
 const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
 const difference=(a,b)=>rms(a.map((x,i)=>x-b[i]));

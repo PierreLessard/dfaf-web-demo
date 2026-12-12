@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {instruments} from '../instruments.js';
+import {initialState,instruments} from '../instruments.js';
 let Voice;
 const context=vm.createContext({sampleRate:48000,AudioWorkletProcessor:class{constructor(){this.port={postMessage(){}};}},registerProcessor:(name,processor)=>Voice=processor});
 vm.runInContext(readFileSync(new URL('../collection-voice.js',import.meta.url),'utf8'),context);
 function render(voice,blocks=80){let sum=0,max=0;for(let b=0;b<blocks;b++){const out=new Float32Array(128);voice.process([],[[out]]);for(const v of out){assert.ok(Number.isFinite(v),'finite output');sum+=v*v;max=Math.max(max,Math.abs(v));}}assert.ok(max<=1,'bounded output');return Math.sqrt(sum/(blocks*128));}
 for(const [model,config] of Object.entries(instruments)){
- const voice=new Voice({processorOptions:{model}}),state=Object.fromEntries(config.controls.map(c=>[c.id,c.value??0]));
- if(model==='sub')Object.assign(state,{assign0_0:1,assign1_1:1,pitchAssign0_0:1,pitchAssign1_0:1});
+ const voice=new Voice({processorOptions:{model}}),state=initialState(model);
  const ids=config.controls.map(c=>c.id);assert.equal(new Set(ids).size,ids.length,'unique controls');assert.equal(config.jacks.length,32);
  voice.message({type:'settings',state,routes:{}});assert.equal(render(voice),0,'silent before trigger');
  voice.message({type:'run'});assert.ok(render(voice)>.001,`${model} audible`);
