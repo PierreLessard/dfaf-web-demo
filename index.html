@@ -5,10 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#45423b">
   <title>Synth</title>
-  <link rel="icon" href="assets/icon.svg?v=20261206e" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/hardware.webp">
-  <link rel="stylesheet" href="style.css?v=20261206e">
-  <link rel="stylesheet" href="collection.css?v=20261211k">
+  <link rel="icon" href="assets/icon.svg?v=9c138ed872" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=9c138ed872">
+  <link rel="stylesheet" href="collection.css?v=9c138ed872">
+  <link rel="preload" as="image" href="assets/hardware.webp?v=9c138ed872" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="assets/barlow-condensed.woff2?v=9c138ed872" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2?v=9c138ed872" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/dot-gothic.woff2?v=9c138ed872" crossorigin>
+  <link rel="modulepreload" href="workbench.js?v=9c138ed872">
+  <link rel="modulepreload" href="identity.js?v=9c138ed872">
+  <link rel="modulepreload" href="controls.js?v=9c138ed872">
+  <link rel="modulepreload" href="displays.js?v=9c138ed872">
+  <link rel="modulepreload" href="models.js?v=9c138ed872">
+  <link rel="modulepreload" href="cables.js?v=9c138ed872">
+  <link rel="modulepreload" href="patches.js?v=9c138ed872">
 </head>
 <body>
   <main>
@@ -26,10 +36,19 @@
             <div id="modules" class="modules" aria-label="Voice controls"></div>
             <div class="rhythm">
               <div class="transport" aria-label="Transport">
-                <div class="transport-key trigger-key"><span aria-hidden="true">Trigger</span><button id="trigger" class="hardware-button" aria-label="Trigger"></button></div>
+                <div class="transport-key trigger-key">
+                  <span aria-hidden="true">Trigger</span>
+                  <button id="trigger" class="hardware-button" aria-label="Trigger"></button>
+                </div>
                 <div id="tempo-knob"></div>
-                <div class="transport-key run-key"><span aria-hidden="true" class="run-caption"><i class="run-led"></i><span id="run-label">Run</span></span><button id="run" class="run" aria-pressed="false" aria-label="Run"></button></div>
-                <div class="transport-key advance-key"><span aria-hidden="true">Advance</span><button id="advance" class="hardware-button" aria-label="Advance"></button></div>
+                <div class="transport-key run-key">
+                  <span aria-hidden="true" class="run-caption"><i class="run-led"></i><span>Run</span></span>
+                  <button id="run" class="run" aria-pressed="false" aria-label="Run"></button>
+                </div>
+                <div class="transport-key advance-key">
+                  <span aria-hidden="true">Advance</span>
+                  <button id="advance" class="hardware-button" aria-label="Advance"></button>
+                </div>
               </div>
               <section class="sequencer" aria-labelledby="seq-title">
                 <div class="section-line"><h2 id="seq-title">Step sequencer</h2></div>
@@ -48,14 +67,19 @@
           </section>
         </div>
         <div class="panel-signature">
-          <i class="panel-screw" aria-hidden="true"></i><span class="panel-model">DFAF</span><span class="panel-caption">Drummer From<br>Another Father</span><span class="panel-caption instrument-type">Semi-modular analog<br>percussion synthesizer</span><i class="panel-screw lower-mid" aria-hidden="true"></i><i class="panel-screw" aria-hidden="true"></i>
+          <i class="panel-screw" aria-hidden="true"></i>
+          <span class="panel-model">DFAF</span>
+          <span class="panel-caption">Drummer From<br>Another Father</span>
+          <span class="panel-caption instrument-type">Semi-modular analog<br>percussion synthesizer</span>
+          <i class="panel-screw lower-mid" aria-hidden="true"></i>
+          <i class="panel-screw" aria-hidden="true"></i>
         </div>
         <div class="front-rail" aria-hidden="true"></div>
       </section>
       <div class="cheek" aria-hidden="true"></div>
     </div>
   </main>
-  <script type="module" src="router.js?v=20261206d"></script>
-  <script type="module" src="app.js?v=20261211j"></script>
+  <script type="module" src="router.js?v=9c138ed872"></script>
+  <script type="module" src="app.js?v=9c138ed872"></script>
 </body>
 </html>

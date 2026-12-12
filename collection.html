@@ -1,10 +1,27 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#45423b"><title>Synth</title>
-  <link rel="icon" href="assets/icon.svg?v=20261206e" type="image/svg+xml"><link rel="preload" as="image" href="assets/hardware.webp">
-  <link rel="stylesheet" href="style.css?v=20261206e"><link rel="stylesheet" href="collection.css?v=20261211k">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#45423b">
+  <title>Synth</title>
+  <link rel="icon" href="assets/icon.svg?v=9c138ed872" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=9c138ed872">
+  <link rel="stylesheet" href="collection.css?v=9c138ed872">
+  <link rel="preload" as="image" href="assets/hardware.webp?v=9c138ed872" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href="assets/barlow-condensed.woff2?v=9c138ed872" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2?v=9c138ed872" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/dot-gothic.woff2?v=9c138ed872" crossorigin>
+  <link rel="modulepreload" href="workbench.js?v=9c138ed872">
+  <link rel="modulepreload" href="identity.js?v=9c138ed872">
+  <link rel="modulepreload" href="controls.js?v=9c138ed872">
+  <link rel="modulepreload" href="displays.js?v=9c138ed872">
+  <link rel="modulepreload" href="models.js?v=9c138ed872">
+  <link rel="modulepreload" href="cables.js?v=9c138ed872">
+  <link rel="modulepreload" href="patches.js?v=9c138ed872">
+  <link rel="modulepreload" href="instruments.js?v=9c138ed872">
+  <link rel="modulepreload" href="panel-labels.js?v=9c138ed872">
+  <link rel="modulepreload" href="panel-geometry.js?v=9c138ed872">
 </head>
 <body>
   <main>
@@ -15,8 +32,15 @@
       <section class="instrument collection-instrument">
         <div class="console-top collection-console"></div>
         <div class="panel-scroll" tabindex="0" aria-label="Synthesizer panel; scroll horizontally on narrow screens">
-          <div class="replica" id="panel"><div class="panel-loading" role="status"><span>Preparing instrument…</span><a href="">Reload</a></div><div id="hardware"></div><canvas id="leads" aria-hidden="true"></canvas></div>
-          <div class="panel-signature collection-signature"><span class="panel-model" id="signature-name"></span><span class="panel-caption" id="signature-caption"></span></div>
+          <div class="replica" id="panel">
+            <div class="panel-loading" role="status"><span>Preparing instrument…</span><a href="">Reload</a></div>
+            <div id="hardware"></div>
+            <canvas id="leads" aria-hidden="true"></canvas>
+          </div>
+          <div class="panel-signature collection-signature">
+            <span class="panel-model" id="signature-name"></span>
+            <span class="panel-caption" id="signature-caption"></span>
+          </div>
         </div>
         <div class="front-rail" aria-hidden="true"></div>
       </section>
@@ -24,7 +48,7 @@
     </div>
     <output id="value" class="sr-only" aria-live="polite"></output>
   </main>
-  <script type="module" src="router.js?v=20261206d"></script>
-  <script type="module" src="collection.js?v=20261211k"></script>
+  <script type="module" src="router.js?v=9c138ed872"></script>
+  <script type="module" src="collection.js?v=9c138ed872"></script>
 </body>
 </html>

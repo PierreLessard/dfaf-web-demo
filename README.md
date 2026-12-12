@@ -41,3 +41,27 @@ All four instruments share the DFAM-style starting-patch LCD, live scope, tempo 
 ## Fidelity checks
 
 The additional demos use the fictional names Father-32, Undertone, and Wanderer. See [FIDELITY.md](FIDELITY.md) for the reference-driven audit and sound-calibration limits. Run `node scripts/test-collection.mjs` and `node scripts/audio-reference-check.mjs /tmp/moog-audio` for integration checks and reproducible audio measurements.
+
+## Development
+
+No build step: the pages load native modules directly.
+
+| File | Role |
+| --- | --- |
+| `app.js`, `synth.js` | DFAF page and its audio worklet |
+| `collection.js`, `collection-voice.js` | Father-32, Undertone and Wanderer page and their shared worklet |
+| `workbench.js` | Shared console, patch browser and keyboard shortcuts |
+| `controls.js` | Knob gestures, key presses and lazy audio start |
+| `instruments.js`, `panel-labels.js`, `panel-geometry.js` | Collection panel maps, printing and silk-screen vectors |
+| `patches.js` | Starting patches for every instrument |
+| `models.js`, `cables.js`, `displays.js` | Rendered hardware, patch leads, scope and tempo display |
+| `router.js` | Switches instruments in place |
+
+After changing any site file, run `node scripts/stamp-version.mjs` so every URL carries the same content-derived `?v=` and browsers never mix stale and fresh modules.
+
+The control atlas `assets/hardware.webp` is rendered with Blender and finished offline (satin knobs, round shadows), so browsers draw it as-is:
+
+```sh
+blender -b -P scripts/render_hardware.py -- studio.hdr assets/hardware.webp
+```
+
