@@ -74,11 +74,31 @@ def fade_cell_shadows(rgba):
     rgba[..., 3] *= 1 - t * t * (3 - 2 * t)
 
 
+def seat_buttons(rgba, size, cells):
+    """Keep tight occlusion at each rim and attenuate distant cast shadows.
+
+    A feathered silhouette follows the actual cap, including triangular keys.
+    Preserve full coverage on plastic and its antialiased outline.
+    """
+    for row, col in cells:
+        alpha = rgba[row*size:(row+1)*size, col*size:(col+1)*size, 3]
+        contact = (alpha >= 248).astype(float)
+        # Separable blur with zero padding so neighbouring cells never bleed.
+        radius = round(size * .085)
+        kernel = np.hanning(2 * radius + 1)
+        kernel /= kernel.sum()
+        for axis in (0, 1):
+            contact = np.apply_along_axis(np.convolve, axis, contact, kernel, 'same')
+        retain = np.maximum(smoothstep(175, 248, alpha), smoothstep(.01, .48, contact))
+        alpha *= .24 + .76 * retain
+
+
 def finish(rgba):
     """rgba: uint8-range float array, top row first. Returns the finished copy."""
     rgba = rgba.astype(np.float64).copy()
     satin_knobs(rgba)
     fade_cell_shadows(rgba)
+    seat_buttons(rgba, CELL, [(2, col) for col in (0, 1, 2, 5, 6, 7)])
     return np.clip(np.floor(rgba + .5), 0, 255)
 
 

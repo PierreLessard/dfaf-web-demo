@@ -1,18 +1,18 @@
 @font-face {
   font-family: Panel;
-  src: url('assets/barlow-condensed.woff2?v=567245c5ca') format('woff2');
+  src: url('assets/barlow-condensed.woff2?v=7ed0c032d6') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 @font-face {
   font-family: DotGothic;
-  src: url('assets/dot-gothic.woff2?v=567245c5ca') format('woff2');
+  src: url('assets/dot-gothic.woff2?v=7ed0c032d6') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: DM;
-  src: url('assets/dm-sans.woff2?v=567245c5ca') format('woff2');
+  src: url('assets/dm-sans.woff2?v=7ed0c032d6') format('woff2');
   font-weight: 400 700;
   font-display: swap;
 }
@@ -39,7 +39,7 @@ body {
       radial-gradient(ellipse 115% 100% at 48% 40%,transparent 40%,#0b0a08a8 100%),
       linear-gradient(#8b867c,#8b867c),
       linear-gradient(#a49e9285,#a49e9285),
-      url('assets/concrete.webp?v=567245c5ca') center top/880px 880px;
+      url('assets/concrete.webp?v=7ed0c032d6') center top/880px 880px;
   background-blend-mode: normal, normal, multiply, normal, normal;
   background-color: #45423b;
 }
@@ -105,7 +105,7 @@ h2 {
   background:
       linear-gradient(90deg,#120804b0 0,#12080440 6%,#ffd6a838 16%,#ffe2bd1a 26%,transparent 40% 72%,#0e060366 90%,#0a0402c4),
       linear-gradient(180deg,#ffe0b81c,transparent 18% 82%,#0a04026b),
-      url('assets/walnut.webp?v=567245c5ca') 30% 12% / 210px 420px,
+      url('assets/walnut.webp?v=7ed0c032d6') 30% 12% / 210px 420px,
       #3b2214;
   box-shadow: inset 0 2px 1px #e8bf9466, inset 0 -3px 2px #1a0d07b8, 2px 1px 2px #070707aa;
 }
@@ -124,7 +124,7 @@ h2 {
   background:
       radial-gradient(ellipse at 19% 1%,#d6d3c116 0%,transparent 52%),
       linear-gradient(112deg,#d0cec908,#07090a10 52%,#0005),
-      url('assets/brushed-metal.webp?v=567245c5ca') center / 690px 415px;
+      url('assets/brushed-metal.webp?v=7ed0c032d6') center / 690px 415px;
   box-shadow:
       inset 0 1px #adaba36b,
       inset 0 3px 2px #95958b21,
@@ -139,7 +139,7 @@ h2 {
   border-bottom: 1px solid #101011;
   background:
       linear-gradient(#d6d6ce28 0%,#9b9b9909 14%,#14151745 36%,#0808087d 92%,#050505b3),
-      url('assets/brushed-metal.webp?v=567245c5ca') 24% 72% / 680px 290px;
+      url('assets/brushed-metal.webp?v=7ed0c032d6') 24% 72% / 680px 290px;
   box-shadow: 0 -1px 0 #a6a69e52;
 }
 .panel-screw {
@@ -277,7 +277,7 @@ h2 {
   pointer-events: none;
 }
 .hardware-loaded .patch-keys button::before {
-  background-image: url('assets/parts.webp?v=567245c5ca');
+  background-image: url('assets/parts.webp?v=7ed0c032d6');
 }
 html:not(.hardware-loaded) .patch-keys button {
   border-radius: 3px;
@@ -787,23 +787,14 @@ html:not(.hardware-loaded) .patch-keys button {
   z-index: 1;
 }
 .hardware-loaded :is(.panel-screw,.socket,.led,.run-led,#signal-light,.transport-key button) {
-  background-image: url('assets/hardware.webp?v=567245c5ca');
+  background-image: url('assets/hardware.webp?v=7ed0c032d6');
   background-color: transparent;
   background-size: 800% 400%;
   background-repeat: no-repeat;
   background-position: calc(var(--col) * 100% / 7) calc(var(--row) * 100% / 3);
   box-shadow: none;
 }
-.transport-key button {
-  transition: transform 60ms ease-out, filter 60ms ease-out;
-}
-/* The ID inside the sprite rule's :is() list raises its specificity, so the
-   pressed frame needs IDs too. The cap also travels into the panel. */
-.transport-key :is(#run,#trigger,#advance):is(:active,.depressed):not(:disabled) {
-  transform: translateY(1px) scale(.94);
-  filter: brightness(.84) contrast(1.06);
-  transition-duration: 20ms;
-}
+/* The pressed render lowers the plunger inside the stationary bushing. */
 .hardware-loaded .transport-key :is(#run,#trigger,#advance):is(:active,.depressed):not(:disabled) {
   background-position: calc(var(--pressed) * 100% / 7) 66.666667%;
 }
@@ -1142,4 +1133,73 @@ kbd {
   .console-top {
     grid-template-columns: minmax(0,1fr) 48px;
   }
+}
+
+.mechanics {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mechanics input {
+  appearance: none;
+  margin: 0;
+  width: 25px;
+  height: 13px;
+  border-radius: 3px;
+  background: #201e1b;
+  box-shadow: inset 0 2px 4px #000, 0 1px 1px #fff4;
+  cursor: pointer;
+}
+.mechanics input::after {
+  content: '';
+  display: block;
+  margin: 1px;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #0003 0 1px, transparent 1px 3px),
+              linear-gradient(#d2ccbb, #847f76 75%, #504b44);
+  box-shadow: 0 1px 2px #000;
+}
+.mechanics input:checked {
+  background: radial-gradient(circle at 25% 50%, #ffc793 1px, #c05725 2px, #351f14 5px);
+}
+.mechanics input:checked::after {
+  translate: 11px;
+}
+
+/* Only the printed legend travels with the cap. Moving the entire sprite
+   would also shift the aperture and its contact shadow. */
+@media (prefers-reduced-motion: no-preference) {
+  .patch-keys button {
+    transition: padding-bottom 75ms ease-out;
+  }
+  .mechanics input::after {
+    transition: translate 75ms ease-out;
+  }
+}
+
+.patch-slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  text-align: center;
+  line-height: 1.5;
+}
+.patch-slots span {
+  position: relative;
+}
+.patch-slots .selected {
+  background: #27301f;
+  color: #acb78e;
+  text-shadow: none;
+}
+.patch-slots .loaded::after {
+  content: '';
+  position: absolute;
+  inset: auto 10% -5px;
+  height: 3px;
+  background: #27301f;
 }

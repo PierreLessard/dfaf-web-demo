@@ -1,4 +1,5 @@
-import { identities } from './identity.js?v=567245c5ca';
+import { mountMechanics } from './mechanics.js?v=7ed0c032d6';
+import { identities } from './identity.js?v=7ed0c032d6';
 
 // One exterior, console and set of shortcuts for every instrument in the workshop.
 const $ = id => document.getElementById(id);
@@ -18,7 +19,15 @@ export function mountWorkbench(model) {
     <div class="shortcuts">
       <span><kbd>Space</kbd> Run</span><span><kbd>T</kbd> Trigger</span><span><kbd>A</kbd> Advance</span>
     </div>
+    <label class="mechanics"><input type="checkbox" id="mechanics"> Key sounds</label>
     <nav class="instrument-nav" aria-label="Instruments">${links}</nav>`;
+  const mechanics = $('mechanics');
+  mountMechanics(mechanics);
+  // Return Space to transport after a pointer click, including label clicks.
+  // Tab navigation keeps the checkbox's native keyboard behaviour.
+  mechanics.addEventListener('click', () => {
+    if (!mechanics.matches(':focus-visible')) mechanics.blur();
+  });
   document.querySelector('.console-top').innerHTML = `
     <section class="patch-module" aria-labelledby="patch-module-title">
       <h2 id="patch-module-title">Starting patch</h2>
@@ -32,7 +41,7 @@ export function mountWorkbench(model) {
     <div class="scope" role="img" aria-label="Oscilloscope showing the synthesizer output">
       <div class="scope-title">
         <span>OUTPUT / SCOPE</span>
-        <span class="scope-status"><i id="signal-light" aria-hidden="true"></i><span id="scope-state">STANDBY</span></span>
+        <span class="scope-status"><i id="signal-light" aria-hidden="true"></i><span id="scope-state">LIVE</span></span>
       </div>
       <div class="scope-glass"><canvas id="scope" width="700" height="118"></canvas></div>
     </div>

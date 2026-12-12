@@ -159,3 +159,24 @@ def hexnut(name, radius, bottom, top, opening, phase, mat):
     scene.collection.objects.link(obj)
     obj.location = (*origin, 0)
     return obj
+
+
+def key_material(name, rgb, rough, grain):
+    mat = material(name, rgb, rough=rough, grain=grain)
+    shader = mat.node_tree.nodes.get("Principled BSDF")
+    if grain:
+        # Mould texture in object space stays attached to the travelling cap.
+        tree = mat.node_tree
+        noise = next(n for n in tree.nodes if n.type == "TEX_NOISE")
+        coords = tree.nodes.new("ShaderNodeTexCoord")
+        tree.links.new(coords.outputs["Object"], noise.inputs["Vector"])
+        noise.inputs["Scale"].default_value = 22
+        noise.inputs["Detail"].default_value = 3
+        bump = next(n for n in tree.nodes if n.type == "BUMP")
+        bump.inputs["Distance"].default_value = .021
+        satin = tree.nodes.new("ShaderNodeMapRange")
+        satin.inputs["To Min"].default_value = rough - .23
+        satin.inputs["To Max"].default_value = rough + .13
+        tree.links.new(noise.outputs["Fac"], satin.inputs["Value"])
+        tree.links.new(satin.outputs["Result"], shader.inputs["Roughness"])
+    return mat

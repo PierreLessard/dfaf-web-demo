@@ -338,11 +338,11 @@ html[data-instrument=sub] .panel-label.level-title {
   pointer-events: none;
 }
 .hardware-loaded :is(.panel-key,.midi-port,.replica .sequence-led)::before {
-  background-image: url('assets/parts.webp?v=567245c5ca');
+  background-image: url('assets/parts.webp?v=7ed0c032d6');
 }
 .panel-key:is(:active,.depressed,.held):not(:disabled)::before {
   background-position: calc((var(--c) + var(--press)) * 100% / 7) calc(var(--r) * 100% / 3);
-  filter: brightness(.94);
+  filter: brightness(.97);
 }
 .key-cap {
   position: absolute;
@@ -384,7 +384,7 @@ html[data-instrument=mother] .octave-key.right {
 }
 /* The four collared inputs share the jack cell convention: the cell is the jack. */
 .hardware-loaded #hardware .collared-jack .socket {
-  background-image: url('assets/parts.webp?v=567245c5ca');
+  background-image: url('assets/parts.webp?v=7ed0c032d6');
   --col: 7;
   --row: 0;
   filter: none;
@@ -398,19 +398,25 @@ html[data-instrument=mother] .octave-key.right {
 .replica-control.printed-key {
   --kx: 1.657;
   --ky: 2.901;
-  --c: 0;
+  --c: var(--first-frame, 0);
   --r: 1;
   color: #1b1c1a;
   font: 700 .81cqw/1 var(--print);
   letter-spacing: 0;
   white-space: nowrap;
 }
+.printed-key.square-key {
+  --kx: 2.197;
+  --ky: 2.309;
+  --first-frame: 4;
+  --r: 3;
+}
 .printed-key.is-lit {
-  --c: 2;
+  --c: calc(var(--first-frame, 0) + 2);
 }
 .printed-key .key-cap {
   mix-blend-mode: multiply;
-  transform: translateY(-.19cqw);
+  transform: translateY(-.16cqw);
   transition: transform 40ms ease-out;
 }
 .printed-key:is(:active,.depressed,.held):not(:disabled) .key-cap {
@@ -458,14 +464,13 @@ html[data-instrument=mother] .octave-key.right {
 }
 .round-key.big-round .key-cap {
   inset: -15%;
-  background: url('assets/hardware.webp?v=567245c5ca') no-repeat;
+  background: url('assets/hardware.webp?v=7ed0c032d6') no-repeat;
   background-size: 800% 400%;
   background-position: calc(var(--frame) * 100% / 7) calc(200% / 3);
 }
 .panel-key.big-round:is(:active,.depressed,.held):not(:disabled) .key-cap {
   background-position: calc(var(--pressed-frame) * 100% / 7) calc(200% / 3);
-  transform: translateY(.7px) scale(.94);
-  filter: brightness(.88);
+  filter: brightness(.96);
 }
 
 /* Indicator lenses: the element is the black bezel. Lit lenses add a glow on
@@ -521,7 +526,7 @@ html[data-instrument=lab] .key-legend {
 }
 
 /* A small black momentary key beside its printed legend. */
-#clear-cables {
+:is(#clear-cables,#clear) {
   grid-column: 2;
   justify-self: end;
   display: inline-flex;
@@ -535,7 +540,7 @@ html[data-instrument=lab] .key-legend {
   letter-spacing: .04em;
   text-transform: uppercase;
 }
-#clear-cables::before {
+:is(#clear-cables,#clear)::before {
   content: '';
   flex: none;
   width: 20px;
@@ -543,17 +548,17 @@ html[data-instrument=lab] .key-legend {
   margin: -4px -2px -4px -3px;
   background: no-repeat 0 66.667% / 800% 400%;
 }
-.hardware-loaded #clear-cables::before {
-  background-image: url('assets/parts.webp?v=567245c5ca');
+.hardware-loaded :is(#clear-cables,#clear)::before {
+  background-image: url('assets/parts.webp?v=7ed0c032d6');
 }
-#clear-cables:active:not(:disabled)::before {
+:is(#clear-cables,#clear):is(:active,.depressed):not(:disabled)::before {
   background-position: 57.143% 66.667%;
 }
-#clear-cables:focus-visible {
+:is(#clear-cables,#clear):focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-#clear-cables:disabled {
+:is(#clear-cables,#clear):disabled {
   opacity: .5;
   cursor: default;
 }

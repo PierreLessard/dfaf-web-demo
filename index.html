@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#45423b">
   <title>Synth</title>
-  <link rel="icon" href="assets/icon.svg?v=567245c5ca" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=567245c5ca">
-  <link rel="stylesheet" href="collection.css?v=567245c5ca">
-  <link rel="preload" as="image" href="assets/hardware.webp?v=567245c5ca" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/parts.webp?v=567245c5ca">
-  <link rel="preload" as="font" type="font/woff2" href="assets/barlow-condensed.woff2?v=567245c5ca" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2?v=567245c5ca" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="assets/dot-gothic.woff2?v=567245c5ca" crossorigin>
-  <link rel="modulepreload" href="workbench.js?v=567245c5ca">
-  <link rel="modulepreload" href="identity.js?v=567245c5ca">
-  <link rel="modulepreload" href="controls.js?v=567245c5ca">
-  <link rel="modulepreload" href="displays.js?v=567245c5ca">
-  <link rel="modulepreload" href="models.js?v=567245c5ca">
-  <link rel="modulepreload" href="cables.js?v=567245c5ca">
-  <link rel="modulepreload" href="patches.js?v=567245c5ca">
+  <link rel="icon" href="assets/icon.svg?v=7ed0c032d6" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=7ed0c032d6">
+  <link rel="stylesheet" href="collection.css?v=7ed0c032d6">
+  <link rel="preload" as="image" href="assets/hardware.webp?v=7ed0c032d6" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/parts.webp?v=7ed0c032d6">
+  <link rel="preload" as="font" type="font/woff2" href="assets/barlow-condensed.woff2?v=7ed0c032d6" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/dm-sans.woff2?v=7ed0c032d6" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/dot-gothic.woff2?v=7ed0c032d6" crossorigin>
+  <link rel="modulepreload" href="workbench.js?v=7ed0c032d6">
+  <link rel="modulepreload" href="identity.js?v=7ed0c032d6">
+  <link rel="modulepreload" href="controls.js?v=7ed0c032d6">
+  <link rel="modulepreload" href="displays.js?v=7ed0c032d6">
+  <link rel="modulepreload" href="models.js?v=7ed0c032d6">
+  <link rel="modulepreload" href="cables.js?v=7ed0c032d6">
+  <link rel="modulepreload" href="patches.js?v=7ed0c032d6">
 </head>
 <body>
   <main>
@@ -63,7 +63,8 @@
           <section class="patchbay" aria-labelledby="patch-title">
             <div class="section-line"><h2 id="patch-title">Patch bay</h2><button id="clear" disabled>Clear</button></div>
             <div class="jacks" id="jacks"></div>
-            <p id="patch-hint" aria-live="polite">Select an output and an input.</p>
+            <p id="patch-hint">Select an output and an input.</p>
+            <span id="patch-feedback" class="sr-only" role="status"></span>
             <canvas class="cables" aria-hidden="true"></canvas>
           </section>
         </div>
@@ -80,7 +81,7 @@
       <div class="cheek" aria-hidden="true"></div>
     </div>
   </main>
-  <script type="module" src="router.js?v=567245c5ca"></script>
-  <script type="module" src="app.js?v=567245c5ca"></script>
+  <script type="module" src="router.js?v=7ed0c032d6"></script>
+  <script type="module" src="app.js?v=7ed0c032d6"></script>
 </body>
 </html>

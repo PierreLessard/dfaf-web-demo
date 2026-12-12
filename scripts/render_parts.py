@@ -16,7 +16,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio  # noqa: E402
-from finish_atlas import load, save  # noqa: E402
+from finish_atlas import load, save, seat_buttons  # noqa: E402
 from studio import ANGLE, SPACING, cell, link, material, turn  # noqa: E402
 
 env_path, output = map(lambda p: Path(p).resolve(), sys.argv[sys.argv.index("--") + 1:])
@@ -25,12 +25,23 @@ CELL_PX = 160
 scene = studio.setup(env_path, 8, 4, CELL_PX)
 
 
+# A long softbox grazes the rear bevel and reflects in the lens domes.
+bpy.ops.object.light_add(type="AREA", location=(-3, 10, 8))
+strip = bpy.context.object
+strip.rotation_euler = (-strip.location).to_track_quat("-Z", "Y").to_euler()
+strip.data.shape = "RECTANGLE"
+strip.data.size = 22
+strip.data.size_y = 1.6
+strip.data.energy = 470
+strip.data.color = (.88, .94, 1)
+
+
 def principled(mat):
     return mat.node_tree.nodes.get("Principled BSDF")
 
 
 def plastic(name, rgb, rough=.42, grain=.22, subsurface=0, coat=0):
-    mat = material(name, rgb, rough=rough, grain=grain)
+    mat = studio.key_material(name, rgb, rough, grain)
     shader = principled(mat)
     if subsurface:
         shader.inputs["Subsurface Weight"].default_value = subsurface
@@ -63,7 +74,7 @@ def lamp(name, rgb, glow, strength, falloff=.85, rim=.3, rough=.3, coat=0):
     return mat
 
 
-def dished(mat, ax, ay, cx=0, depth=.035):
+def dished(mat, ax, ay, cx=0, depth=.044):
     """A copy of a keycap material whose top reads as a shallow elliptical dish
     (semi-axes ax, ay around x = cx). The dish is shading only, so the moulded
     edges stay clean; the sides are masked out by their normals."""
@@ -106,7 +117,11 @@ def dished(mat, ax, ay, cx=0, depth=.035):
     tree.links.new(normal.outputs["Z"], top.inputs["Value"])
     bump = node("ShaderNodeBump")
     bump.inputs["Distance"].default_value = depth
-    tree.links.new(rim.outputs[0], bump.inputs["Height"])
+    # Ease into the flat land so the reflection rolls off without a crease.
+    profile = node("ShaderNodeMapRange")
+    profile.interpolation_type = "SMOOTHSTEP"
+    tree.links.new(rim.outputs[0], profile.inputs["Value"])
+    tree.links.new(profile.outputs[0], bump.inputs["Height"])
     tree.links.new(top.outputs["Result"], bump.inputs["Strength"])
     previous = shader.inputs["Normal"].links
     if previous:
@@ -121,9 +136,9 @@ bright = material("Satin nickel", (.80, .78, .74), .98, .3)
 graphite_matte = material("Graphite interior", (.005, .005, .005), rough=.66)
 gap = material("Panel cut-out shadow", (.002, .002, .002), rough=.9)
 nylon = plastic("Black nylon insert", (.012, .012, .012), rough=.5, grain=.18)
-ivory = plastic("Ivory ABS keycap", (.52, .48, .40), rough=.4, subsurface=.18)
-diffuser = plastic("Satin grey diffuser", (.40, .41, .40), rough=.5, grain=.18, subsurface=.35)
-diffuser_lit = lamp("Lit diffuser", (.42, .10, .10), (1, .07, .06), 2.4, falloff=.95, rim=.45)
+ivory = plastic("Ivory ABS keycap", (.48, .44, .36), rough=.4, subsurface=.18)
+diffuser = plastic("Satin grey diffuser", (.34, .35, .34), rough=.5, grain=.18, subsurface=.35)
+diffuser_lit = lamp("Lit diffuser", (.42, .10, .10), (1, .07, .06), 2.1, falloff=.87, rim=.23)
 charcoal = plastic("Charcoal console keycap", (.034, .035, .033), rough=.46, grain=.26)
 caps = {
     "black": plastic("Black cap", (.032, .032, .030), rough=.44, grain=.28),
@@ -199,10 +214,13 @@ def cut(obj, cutter):
 footprints = {}
 
 
-def key(name, col, row, outline, well, mat, height, radius=.13, taper=.94, bevel=.05, dish=None):
+def key(name, col, row, outline, well, mat, height, taper=.92, bevel=.05, dish=None):
     """A keycap standing in a dark cut-out; `outline` is the cut-out (panel footprint)."""
     cell(col, row)
-    prism(f"{name} cut-out", well, 0, .006, gap)
+    # Rolled lip around the aperture catches a fine line of light.
+    lip = [(x * 1.055, y * 1.065) for x, y in well]
+    prism(f"{name} rim", lip, -.03, .018, black, bevel=.018)
+    prism(f"{name} cut-out", well, .018, .021, gap)
     if dish:
         mat = dished(mat, *dish)
     prism(f"{name} cap", outline, .006, height, mat, taper=taper, bevel=bevel)
@@ -216,7 +234,7 @@ def note(name, w, d):
 # Father-32 ivory keys: 31.5 x 29.8 px on the panel, about 24 px per unit.
 w, d = 1.30, 1.275
 note("father-key", w, d)
-for col, height in [(0, .44), (1, .2)]:
+for col, height in [(0, .43), (1, .2)]:
     key("Father key", col, 0, box(w - .1, d - .1, .13), box(w, d, .17), ivory, height, bevel=.07, dish=(.5, .49))
 
 # Octave arrows, the same scale: 41.4 x 46.4 px.
@@ -264,10 +282,15 @@ turn("Socket interior", [(.423, .023), (.421, .035)], graphite_matte)
 
 # Row 1 -------------------------------------------------------------------
 # Undertone's backlit diffuser keys: 46.4 x 26.5 px, about 26.5 px per unit.
-w, d = 1.75, 1.035
-note("undertone-key", w, d)
-for col, height, mat in [(0, .36, diffuser), (1, .16, diffuser), (2, .36, diffuser_lit), (3, .16, diffuser_lit)]:
-    key("Undertone key", col, 1, box(w - .1, d - .1, .12), box(w, d, .15), mat, height, taper=.96, bevel=.04, dish=(.7, .38))
+# Square caps occupy the four spare cells in the console row. Stretching
+# the wide cap vertically also stretched its shadow, lip and corner radii.
+for row, start, w, d in [(1, 0, 1.75, 1.035), (3, 4, 1.32, 1.30)]:
+    note("undertone-key" if row == 1 else "undertone-square", w, d)
+    for offset, mat in [(0, diffuser), (2, diffuser_lit)]:
+        for frame, height in enumerate((.35, .15)):
+            key("Undertone key", start + offset + frame, row,
+                box(w - .10, d - .10, .12), box(w, d, .15), mat, height,
+                taper=.95, bevel=.065, dish=(w * .41, d * .38))
 
 # Indicator lenses in a thin black bezel; the element box is the bezel.
 note("lens", 1.0, 1.0)
@@ -281,7 +304,7 @@ for col, name in [(4, "milky"), (5, "ruby"), (6, "red"), (7, "green")]:
 # Wanderer's small sequencer buttons, up then pressed.
 note("wanderer-small", 1.9, 1.9)
 for i, colour in enumerate(caps):
-    for col, high in [(i, .44), (i + 4, .2)]:
+    for col, high in [(i, .53), (i + 4, .2)]:
         cell(col, 2)
         turn("Button bushing", [(.86, .01), (.94, .04), (.95, .09), (.92, .118),
              (.82, .124), (.79, .085)], black, close=False)
@@ -295,7 +318,7 @@ for col, w, name in [(0, 1.17, "console-short"), (2, 2.47, "console-long")]:
     note(name, w, d)
     for offset, height in [(0, .30), (1, .12)]:
         key("Console key", col + offset, 3, box(w - .08, d - .08, .1), box(w, d, .13),
-            charcoal, height, taper=.97, bevel=.04, dish=(w / 2 - .12, .27))
+            charcoal, height, taper=.97, bevel=.057, dish=(w / 2 - .12, .27))
 
 raw = Path(tempfile.mkdtemp()) / "parts.png"
 studio.render(raw)
@@ -306,6 +329,8 @@ def finish(rgba):
     crop, and drop the shadow catcher's faint ambient haze (alpha below 6/255),
     which is invisible on the panel but costs a third of the file."""
     import numpy as np
+    seat_buttons(rgba, CELL_PX, [(row, col) for row, count in enumerate((6, 4, 8, 8))
+                                for col in range(count)])
     h, w = rgba.shape[:2]
     y, x = np.mgrid[0:h, 0:w]
     edge = np.minimum.reduce([x % CELL_PX, CELL_PX - 1 - x % CELL_PX,
@@ -318,6 +343,6 @@ def finish(rgba):
     return rgba
 
 
-save(finish(load(raw)), output, quality=90)
+save(finish(load(raw)), output, quality=94)
 for name, (kx, ky) in footprints.items():
     print(f"PARTS {name}: --kx: {kx:.3f}; --ky: {ky:.3f};")

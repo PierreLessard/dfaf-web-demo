@@ -34,9 +34,9 @@ tangent.axis = "Z"
 tree.links.new(tangent.outputs["Tangent"], shader.inputs["Tangent"])
 (shader.inputs.get("Anisotropic IOR Level") or shader.inputs["Anisotropic"]).default_value = .93
 graphite_matte = material("Graphite interior", (.005, .005, .005), rough=.66)
-red = material("Oxide red key", (.40, .023, .012), rough=.46, grain=.28)
-cream = material("Grey key", (.27, .26, .23), rough=.44, grain=.28)
-dark_key = material("Black key", (.039, .039, .036), rough=.43, grain=.28)
+red = studio.key_material("Oxide red key", (.40, .023, .012), rough=.46, grain=.28)
+cream = studio.key_material("Grey key", (.27, .26, .23), rough=.44, grain=.28)
+dark_key = studio.key_material("Black key", (.039, .039, .036), rough=.43, grain=.28)
 lens = material("Smoked indicator lens", (.16, .075, .067), rough=.19)
 lens.node_tree.nodes.get("Principled BSDF").inputs["Coat Weight"].default_value = .48
 
@@ -106,9 +106,10 @@ for col, mat in [(0,red),(1,cream),(2,dark_key),(5,red),(6,cream),(7,dark_key)]:
     cell(col,2,.35)
     turn("Button bushing",[(1.01,.015),(1.17,.055),(1.19,.102),(1.16,.136),
          (1.04,.144),(1.01,.10),(.997,.06)],black,close=False)
-    high = .51 if col < 5 else .14
+    high = .62 if col < 5 else .14
     turn("Keycap",[(.93,.03),(.99,.07),(.995,high-.06),(.983,high-.025),
-         (.945,high),(.84,high+.012),(.24,high+.008),(.01,high+.007)],mat)
+         (.945,high),(.88,high+.021),(.78,high+.026),(.63,high+.009),
+         (.42,high-.018),(.22,high-.032),(.01,high-.037)],mat)
 
 cell(3,2,.22)
 turn("Socket gasket",[(1.01,.012),(1.12,.045),(1.1,.08),(.84,.10)],black)

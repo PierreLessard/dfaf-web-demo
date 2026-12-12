@@ -1,9 +1,10 @@
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=567245c5ca';
-import { createDisplays } from './displays.js?v=567245c5ca';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=567245c5ca';
-import { drawLeads } from './cables.js?v=567245c5ca';
-import { dfafPatches as patches, dfafSockets } from './patches.js?v=567245c5ca';
-import { bindKnob, clamp, lazyAudio, press } from './controls.js?v=567245c5ca';
+import { press } from './mechanics.js?v=7ed0c032d6';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=7ed0c032d6';
+import { createDisplays } from './displays.js?v=7ed0c032d6';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=7ed0c032d6';
+import { drawLeads } from './cables.js?v=7ed0c032d6';
+import { dfafPatches as patches, dfafSockets } from './patches.js?v=7ed0c032d6';
+import { bindKnob, clamp, lazyAudio } from './controls.js?v=7ed0c032d6';
 
 // DFAF: the percussion voice, its eight-step sequencer and patch bay.
 const $ = id => document.getElementById(id);
@@ -23,12 +24,31 @@ let synth;
 let pendingState = false;
 let pendingRun = false;
 
+// Keep patch names and status available to screen readers. The visible
+// LCD highlights the selected slot and underlines the loaded one.
+const slots = document.createElement('div');
+slots.className = 'patch-slots';
+slots.setAttribute('aria-hidden', 'true');
+for (const [index, patch] of patches.entries()) {
+  const slot = document.createElement('span');
+  slot.textContent = index + 1;
+  slot.title = patch.name;
+  slots.append(slot);
+}
+$('patch-name').classList.add('sr-only');
+$('patch-detail').classList.add('sr-only');
+$('patch-name').before(slots);
+$('reset').textContent = 'Load';
+$('reset').title = 'Load the selected starting patch';
+
 const browser = createPatchBrowser({
   names: patches.map(patch => patch.name),
   tempo: (index, browsing) => browsing ? patches[index].values.tempo : state.tempo,
   describe(button, browsing, index) {
-    button.textContent = browsing ? 'Load' : 'Reset';
-    button.title = browsing ? patches[index].description : 'Restore the loaded starting patch';
+    for (const [i, slot] of [...slots.children].entries()) {
+      slot.classList.toggle('selected', i === index);
+      slot.classList.toggle('loaded', i === browser.loaded);
+    }
   },
   onLoad: loadPatch
 });
@@ -71,7 +91,7 @@ function change(key, index, value) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./synth.js?v=567245c5ca', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./synth.js?v=7ed0c032d6', import.meta.url));
   synth = new AudioWorkletNode(context, 'dfaf-voice', { numberOfInputs: 0, outputChannelCount: [1] });
   synth.port.postMessage({ type: 'settings', state, routes });
   synth.port.postMessage({ type: 'select', step: activeStep });
@@ -95,7 +115,6 @@ function setTransport(isRunning) {
   running = isRunning;
   $('run').setAttribute('aria-pressed', isRunning);
   $('advance').disabled = isRunning;
-  $('scope-state').textContent = isRunning ? 'LIVE' : 'STANDBY';
 }
 
 function setStep(step) {
@@ -103,8 +122,8 @@ function setStep(step) {
   [...$('steps').children].forEach((element, index) => element.classList.toggle('active', index === step));
 }
 
-async function command(type) {
-  press($(type));
+async function command(type, shortcut = false) {
+  if (shortcut) press($(type));
   if (type === 'advance') {
     // Advance selects the next step without playing it; Trigger auditions it.
     if (running) return;
@@ -124,7 +143,7 @@ async function command(type) {
     if (type === 'run') setTransport(next === 'run');
   } catch (error) {
     console.error(error);
-    $('scope-state').textContent = 'OFFLINE';
+    $('patch-feedback').textContent = 'Audio could not start. Press Run to retry.';
   } finally {
     if (type === 'run') pendingRun = false;
   }
@@ -178,7 +197,6 @@ function knob(key, label, { index, name = label, min = 0, max = 1, accent = fals
     renderModel();
     dial.setAttribute('aria-valuenow', max === 1 ? Math.round(value * 100) : value);
     dial.setAttribute('aria-valuetext', valueText);
-    dial.title = `${name} · ${valueText}`;
     if (key === 'tempo') displays.drawTempo(value);
   }
   function set(value) {
@@ -221,7 +239,6 @@ function switchControl(key, label, options, order = options.map((_, index) => in
     const value = options[state[key]];
     render();
     button.setAttribute('aria-label', `${label}: ${value}`);
-    button.title = `${label} · ${value}`;
   }
   function move(delta) {
     const next = (order.indexOf(state[key]) + delta + order.length) % order.length;
@@ -365,10 +382,10 @@ function renderJacks(message) {
     element.classList.toggle('connected', Boolean(routes[key]) || outputsInUse.has(key));
     element.setAttribute('aria-pressed', key === selectedJack);
     const connection = routes[key] && jackButtons.get(routes[key]).label;
-    element.title = connection ? `Connected to ${connection}. Select to unplug.` : element.getAttribute('aria-label');
+    element.setAttribute('aria-description', connection ? `Connected to ${connection}. Select to unplug.` : '');
   }
   $('clear').disabled = !Object.keys(routes).length && !selectedJack;
-  $('patch-hint').textContent = message || 'Select an output and an input.';
+  $('patch-feedback').textContent = message || '';
   drawCables();
 }
 
@@ -433,9 +450,9 @@ function loadPatch(index) {
 
 for (const id of ['run', 'trigger', 'advance']) $(id).addEventListener('click', () => command(id));
 bindShortcuts({
-  run: () => command('run'),
-  trigger: () => command('trigger'),
-  advance: () => command('advance'),
+  run: () => command('run', true),
+  trigger: () => command('trigger', true),
+  advance: () => command('advance', true),
   escape() {
     if (browser.browsing) browser.cancel();
     else if (selectedJack) {

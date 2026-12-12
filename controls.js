@@ -55,14 +55,6 @@ export function bindKnob(element, { get, set, reset, min = 0, max = 1, step = .0
   });
 }
 
-// Show a key travelling into the panel for keyboard shortcuts and clicks alike.
-export function press(key) {
-  if (!key || key.disabled) return;
-  key.classList.add('depressed');
-  clearTimeout(key.releaseTimer);
-  key.releaseTimer = setTimeout(() => key.classList.remove('depressed'), 150);
-}
-
 // Audio starts on the first Play or Trigger gesture. `build` receives the new
 // context and returns the voice node; a failed start can be retried.
 export function lazyAudio(build) {

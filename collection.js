@@ -1,16 +1,17 @@
-import { collectionPatches } from './patches.js?v=567245c5ca';
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=567245c5ca';
-import { createDisplays } from './displays.js?v=567245c5ca';
+import { press } from './mechanics.js?v=7ed0c032d6';
+import { collectionPatches } from './patches.js?v=7ed0c032d6';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=7ed0c032d6';
+import { createDisplays } from './displays.js?v=7ed0c032d6';
 import {
   caption, dialLegends, keyCapText, panelExtras, printPosition, screwColumns, switchLegends
-} from './panel-labels.js?v=567245c5ca';
-import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=567245c5ca';
+} from './panel-labels.js?v=7ed0c032d6';
+import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=7ed0c032d6';
 import {
   formatValue, hardwareSpec, initialState, instruments, switchOrder, tempoBpm
-} from './instruments.js?v=567245c5ca';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=567245c5ca';
-import { drawLeads } from './cables.js?v=567245c5ca';
-import { bindKnob, clamp, lazyAudio, press } from './controls.js?v=567245c5ca';
+} from './instruments.js?v=7ed0c032d6';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=7ed0c032d6';
+import { drawLeads } from './cables.js?v=7ed0c032d6';
+import { bindKnob, clamp, lazyAudio } from './controls.js?v=7ed0c032d6';
 
 // Father-32, Undertone and Wanderer share this page: a manual-measured panel
 // map, rendered hardware, and one audio worklet per instrument.
@@ -228,6 +229,7 @@ function keyControl(control, element, spec) {
   if (model === 'sub') {
     cap.textContent = keyCapText(id);
     element.classList.add('printed-key');
+    if (spec.width < spec.height * 1.2) element.classList.add('square-key');
   }
   if (model === 'mother' && id.startsWith('oct')) {
     element.classList.add('octave-key');
@@ -459,7 +461,7 @@ function onEngineMessage(data) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=567245c5ca', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=7ed0c032d6', import.meta.url));
   node = new AudioWorkletNode(context, 'desktop-voice', { outputChannelCount: [1], processorOptions: { model } });
   node.onprocessorerror = () => {
     running = false;
@@ -478,8 +480,8 @@ const engine = lazyAudio(async context => {
 
 const keyLabel = id => config.controls.find(control => control.id === id)?.label ?? id;
 
-async function action(id) {
-  press(hardware.querySelector(`.panel-key[data-control="${id}"]`));
+async function action(id, shortcut = false) {
+  if (shortcut) press(hardware.querySelector(`.panel-key[data-control="${id}"]`));
   try {
     if (id === 'run') {
       if (pendingRun) return;
@@ -566,9 +568,9 @@ function loadPatch(index) {
 }
 
 bindShortcuts({
-  run: () => action('run'),
-  trigger: () => action('trigger'),
-  advance: () => action('advance'),
+  run: () => action('run', true),
+  trigger: () => action('trigger', true),
+  advance: () => action('advance', true),
   escape() {
     browser.cancel();
     selected = null;

@@ -66,3 +66,8 @@ blender -b -P scripts/render_hardware.py -- studio.hdr assets/hardware.webp
 blender -b -P scripts/render_parts.py -- studio.hdr assets/parts.webp
 ```
 
+
+Key sounds use Kenney’s [Interface Sounds](https://opengameart.org/content/interface-sounds)
+(CC0). The 24 kHz mono sprite contains three 60 ms segments from switch_002,
+switch_001 (second strike), and click_003, with damped resonances layered in.
+The Key sounds switch mutes this separate mechanical track across instruments.
