@@ -3,9 +3,11 @@
 blender -b -P scripts/render_hardware.py -- studio_small_09_1k.hdr assets/hardware.webp
 The studio environment is available under CC0 from Poly Haven.
 Each cell uses the same orthographic camera, exposure and physical scale.
+The raw render is finished (satin knobs, round shadows) by finish_atlas.py.
 """
 import math
 import sys
+import tempfile
 from pathlib import Path
 
 import bpy
@@ -20,9 +22,8 @@ scene.cycles.use_denoising = True
 scene.render.film_transparent = True
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
-scene.render.image_settings.file_format = "WEBP"
+scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
-scene.render.image_settings.quality = 96
 cells, rows, cell_px, spacing = 8, 4, 192, 2.9
 scene.render.resolution_x = cells * cell_px
 scene.render.resolution_y = rows * cell_px
@@ -257,5 +258,11 @@ for col, rgb in enumerate([(.58,.108,.021), (.025,.28,.34), (.50,.034,.074),
 
 bpy.ops.mesh.primitive_plane_add(size=100)
 bpy.context.object.is_shadow_catcher = True
-scene.render.filepath = str(output)
+raw = Path(tempfile.mkdtemp()) / "raw.png"
+scene.render.filepath = str(raw)
 bpy.ops.render.render(write_still=True)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from finish_atlas import finish, load, save  # noqa: E402
+
+save(finish(load(raw)), output)
