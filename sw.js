@@ -3,7 +3,7 @@
 // so a cached copy of a versioned URL is never stale: serve those cache-first.
 // Pages are network-first, so a deploy is picked up on the next load and a page
 // never references assets from another version; the cache covers offline use.
-const BUILD = '?v=029519a622';
+const BUILD = '?v=2358853649';
 const CACHE = 'synth';
 const CURRENT = new URLSearchParams(BUILD).get('v');
 const current = url => url.searchParams.get('v') === CURRENT;

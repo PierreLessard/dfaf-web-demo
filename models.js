@@ -13,12 +13,12 @@ function atlasImage(avif, webp) {
 }
 const asset = path => new URL(path, import.meta.url).href;
 const [atlas, atlasDecoded] = atlasImage(
-  asset('./assets/hardware.avif?v=029519a622'), asset('./assets/hardware.webp?v=029519a622'));
+  asset('./assets/hardware.avif?v=2358853649'), asset('./assets/hardware.webp?v=2358853649'));
 let loaded = false;
 const atlasReady = atlasDecoded.then(() => { loaded = true; });
 // The collection keys, lenses and console keys are CSS sprites from the parts atlas.
 const [, partsReady] = atlasImage(
-  asset('./assets/parts.avif?v=029519a622'), asset('./assets/parts.webp?v=029519a622'));
+  asset('./assets/parts.avif?v=2358853649'), asset('./assets/parts.webp?v=2358853649'));
 export const hardwareReady = Promise.all([atlasReady, partsReady]);
 
 const cell = 192;

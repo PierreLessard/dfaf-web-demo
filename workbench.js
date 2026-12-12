@@ -1,14 +1,14 @@
-import { mountMechanics } from './mechanics.js?v=029519a622';
-import { identities } from './identity.js?v=029519a622';
+import { mountMechanics } from './mechanics.js?v=2358853649';
+import { identities } from './identity.js?v=2358853649';
 
 // One exterior, console and set of shortcuts for every instrument in the workshop.
 const $ = id => document.getElementById(id);
 
 const models = [
   ['dfam', 'index.html'],
+  ['lab', 'collection.html?model=lab'],
   ['mother', 'collection.html?model=mother'],
-  ['sub', 'collection.html?model=sub'],
-  ['lab', 'collection.html?model=lab']
+  ['sub', 'collection.html?model=sub']
 ];
 
 export function mountWorkbench(model) {

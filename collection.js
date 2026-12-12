@@ -1,17 +1,17 @@
-import { hold, letGo, press } from './mechanics.js?v=029519a622';
-import { collectionPatches } from './patches.js?v=029519a622';
-import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=029519a622';
-import { createDisplays } from './displays.js?v=029519a622';
+import { hold, letGo, press } from './mechanics.js?v=2358853649';
+import { collectionPatches } from './patches.js?v=2358853649';
+import { bindShortcuts, createPatchBrowser, mountWorkbench } from './workbench.js?v=2358853649';
+import { createDisplays } from './displays.js?v=2358853649';
 import {
   caption, dialLegends, keyCapText, panelExtras, printPosition, screwColumns, switchLegends
-} from './panel-labels.js?v=029519a622';
-import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=029519a622';
+} from './panel-labels.js?v=2358853649';
+import { addPanelGeometry, frequencyMark } from './panel-geometry.js?v=2358853649';
 import {
   formatValue, hardwareSpec, initialState, instruments, switchOrder, tempoBpm
-} from './instruments.js?v=029519a622';
-import { drawCap, drawToggle, hardwareReady } from './models.js?v=029519a622';
-import { drawLeads } from './cables.js?v=029519a622';
-import { bindKnob, clamp, lazyAudio } from './controls.js?v=029519a622';
+} from './instruments.js?v=2358853649';
+import { drawCap, drawToggle, hardwareReady } from './models.js?v=2358853649';
+import { drawLeads } from './cables.js?v=2358853649';
+import { bindKnob, clamp, lazyAudio } from './controls.js?v=2358853649';
 
 // Father-32, Undertone and Wanderer share this page: a manual-measured panel
 // map, rendered hardware, and one audio worklet per instrument.
@@ -461,7 +461,7 @@ function onEngineMessage(data) {
 }
 
 const engine = lazyAudio(async context => {
-  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=029519a622', import.meta.url));
+  await context.audioWorklet.addModule(new URL('./collection-voice.js?v=2358853649', import.meta.url));
   node = new AudioWorkletNode(context, 'desktop-voice', { outputChannelCount: [1], processorOptions: { model } });
   node.onprocessorerror = () => {
     running = false;
